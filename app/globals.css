@@ -1,0 +1,180 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-sans);
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-heading: var(--font-sans);
+  --color-brand: var(--brand);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+  --animate-fall-in: fall-in 1.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-float: float 6s ease-in-out infinite;
+}
+
+/*
+ * Spendify palette. Brand blue #3182CE marks the logo, focus rings and links;
+ * filled buttons use the deeper #2B6CB0 so white text clears WCAG AA. Ink and
+ * greys follow the Chakra scale the product originally shipped with.
+ */
+:root {
+  --brand: oklch(0.595 0.14 250.3); /* #3182CE */
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.243 0.025 264); /* #1A202C */
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.243 0.025 264);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.243 0.025 264);
+  --primary: oklch(0.524 0.126 252.3); /* #2B6CB0 */
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.959 0.009 247.9); /* #EDF2F7 */
+  --secondary-foreground: oklch(0.243 0.025 264);
+  --muted: oklch(0.959 0.009 247.9);
+  --muted-foreground: oklch(0.447 0.034 261.3); /* #4A5568 */
+  --accent: oklch(0.971 0.017 230.9); /* #EBF8FF */
+  --accent-foreground: oklch(0.435 0.091 255.2); /* #2C5282 */
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.929 0.013 255.5); /* #E2E8F0 */
+  --input: oklch(0.869 0.019 250.6); /* #CBD5E0 */
+  --ring: oklch(0.595 0.14 250.3);
+  --chart-1: oklch(0.595 0.14 250.3);
+  --chart-2: oklch(0.739 0.115 242.1);
+  --chart-3: oklch(0.435 0.091 255.2);
+  --chart-4: oklch(0.569 0.181 294.1);
+  --chart-5: oklch(0.896 0.048 232.9);
+  --radius: 0.625rem;
+  --sidebar: oklch(0.983 0.004 236.5); /* #F7FAFC */
+  --sidebar-foreground: oklch(0.243 0.025 264);
+  --sidebar-primary: oklch(0.524 0.126 252.3);
+  --sidebar-primary-foreground: oklch(1 0 0);
+  --sidebar-accent: oklch(0.959 0.009 247.9);
+  --sidebar-accent-foreground: oklch(0.243 0.025 264);
+  --sidebar-border: oklch(0.929 0.013 255.5);
+  --sidebar-ring: oklch(0.595 0.14 250.3);
+}
+
+.dark {
+  --brand: oklch(0.821 0.083 237.2); /* #90CDF4 */
+  --background: oklch(0.243 0.025 264); /* #1A202C */
+  --foreground: oklch(0.983 0.004 236.5); /* #F7FAFC */
+  --card: oklch(0.285 0.028 264); /* #232A38 */
+  --card-foreground: oklch(0.983 0.004 236.5);
+  --popover: oklch(0.285 0.028 264);
+  --popover-foreground: oklch(0.983 0.004 236.5);
+  --primary: oklch(0.821 0.083 237.2); /* #90CDF4 */
+  --primary-foreground: oklch(0.243 0.025 264);
+  --secondary: oklch(0.335 0.033 260.9); /* #2D3748 */
+  --secondary-foreground: oklch(0.983 0.004 236.5);
+  --muted: oklch(0.335 0.033 260.9);
+  --muted-foreground: oklch(0.746 0.03 254.7); /* #A0AEC0 */
+  --accent: oklch(0.335 0.033 260.9);
+  --accent-foreground: oklch(0.896 0.048 232.9); /* #BEE3F8 */
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.821 0.083 237.2);
+  --chart-1: oklch(0.821 0.083 237.2);
+  --chart-2: oklch(0.739 0.115 242.1);
+  --chart-3: oklch(0.595 0.14 250.3);
+  --chart-4: oklch(0.7 0.15 294);
+  --chart-5: oklch(0.896 0.048 232.9);
+  --sidebar: oklch(0.216 0.02 275.8); /* #171923 */
+  --sidebar-foreground: oklch(0.983 0.004 236.5);
+  --sidebar-primary: oklch(0.821 0.083 237.2);
+  --sidebar-primary-foreground: oklch(0.243 0.025 264);
+  --sidebar-accent: oklch(0.335 0.033 260.9);
+  --sidebar-accent-foreground: oklch(0.983 0.004 236.5);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.821 0.083 237.2);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  button:not(:disabled), [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  html {
+    @apply font-sans;
+  }
+}
+
+/* Money and counts line up in columns. */
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/*
+ * The hero illustrations are the one orchestrated motion moment: each piece
+ * settles into place, then drifts. Both stop for people who ask for less motion.
+ */
+@keyframes fall-in {
+  from {
+    opacity: 0;
+    translate: 0 var(--fall-from, 24px);
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(var(--float-distance, -10px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fall-in,
+  .animate-float {
+    animation: none;
+  }
+}
