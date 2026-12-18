@@ -14,6 +14,7 @@ import {
 
 const labels: Record<string, string> = {
   dashboard: "Dashboard",
+  transactions: "Transactions",
   reports: "Reports",
   budgets: "Budgets",
   schedules: "Schedules",
@@ -21,7 +22,7 @@ const labels: Record<string, string> = {
   settings: "Settings",
   profile: "Profile",
   preferences: "Preferences",
-  category: "Category",
+  category: "Categories",
 };
 
 /** Dashboard › Reports, built from the URL under /app. */

@@ -1,4 +1,5 @@
 import {
+  ArrowLeftRight,
   CalendarClock,
   ChartSpline,
   FileText,
@@ -45,6 +46,7 @@ export type AppNavLink = NavLink & { icon: LucideIcon };
 /** The product sidebar. Home matches only itself; the rest match subpaths. */
 export const appNav: AppNavLink[] = [
   { title: "Home", href: "/app/dashboard", icon: House },
+  { title: "Transactions", href: "/app/transactions", icon: ArrowLeftRight },
   { title: "Reports", href: "/app/dashboard/reports", icon: ChartSpline },
   { title: "Budgets", href: "/app/dashboard/budgets", icon: PiggyBank },
   { title: "Schedules", href: "/app/dashboard/schedules", icon: CalendarClock },

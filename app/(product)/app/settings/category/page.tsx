@@ -1,8 +1,14 @@
 import type { Metadata } from "next";
-import { UnderConstruction } from "@/components/under-construction";
+import { Suspense } from "react";
+import { CategorySettings } from "@/components/ledger/category-settings";
+import { Skeleton } from "@/components/ui/skeleton";
 
-export const metadata: Metadata = { title: "Category" };
+export const metadata: Metadata = { title: "Categories" };
 
-export default function Page() {
-  return <UnderConstruction title="Category" backHref="/app/settings" backLabel="Back to settings" />;
+export default function CategoryPage() {
+  return (
+    <Suspense fallback={<Skeleton className="h-96 w-full max-w-3xl rounded-xl" />}>
+      <CategorySettings />
+    </Suspense>
+  );
 }

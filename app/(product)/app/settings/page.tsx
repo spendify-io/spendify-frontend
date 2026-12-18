@@ -34,9 +34,9 @@ const accountRows: Row[] = [
 ];
 
 const categoryRows: Row[] = [
-  { title: "Income", href: "/app/settings/category", icon: CircleDollarSign },
-  { title: "Expense", href: "/app/settings/category", icon: HandCoins },
-  { title: "Budget", href: "/app/settings/category", icon: PiggyBank },
+  { title: "Income", href: "/app/settings/category?kind=INCOME", icon: CircleDollarSign },
+  { title: "Expense", href: "/app/settings/category?kind=EXPENSE", icon: HandCoins },
+  { title: "Budget", href: "/app/dashboard/budgets", icon: PiggyBank },
 ];
 
 function LinkRows({ rows }: { rows: Row[] }) {

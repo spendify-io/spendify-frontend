@@ -1,6 +1,7 @@
 import { AppBreadcrumb } from "@/components/app-breadcrumb";
 import { AppSidebar } from "@/components/app-sidebar";
 import { ModeToggle } from "@/components/mode-toggle";
+import { QueryProvider } from "@/components/query-provider";
 import { SessionProvider } from "@/components/session-provider";
 import { Separator } from "@/components/ui/separator";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
@@ -13,18 +14,20 @@ export default function ProductLayout({ children }: LayoutProps<"/app">) {
 
   return (
     <SessionProvider sessionPromise={sessionPromise}>
-      <SidebarProvider>
-        <AppSidebar />
-        <SidebarInset>
-          <header className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-2 border-b bg-background/85 px-4 backdrop-blur-md md:px-6">
-            <SidebarTrigger className="-ml-1" />
-            <Separator orientation="vertical" className="mr-1 data-vertical:h-4 data-vertical:self-center" />
-            <AppBreadcrumb />
-            <ModeToggle className="ml-auto" />
-          </header>
-          <div className="flex-1 p-4 sm:p-6 lg:p-10">{children}</div>
-        </SidebarInset>
-      </SidebarProvider>
+      <QueryProvider>
+        <SidebarProvider>
+          <AppSidebar />
+          <SidebarInset>
+            <header className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-2 border-b bg-background/85 px-4 backdrop-blur-md md:px-6">
+              <SidebarTrigger className="-ml-1" />
+              <Separator orientation="vertical" className="mr-1 data-vertical:h-4 data-vertical:self-center" />
+              <AppBreadcrumb />
+              <ModeToggle className="ml-auto" />
+            </header>
+            <div className="flex-1 p-4 sm:p-6 lg:p-10">{children}</div>
+          </SidebarInset>
+        </SidebarProvider>
+      </QueryProvider>
     </SessionProvider>
   );
 }

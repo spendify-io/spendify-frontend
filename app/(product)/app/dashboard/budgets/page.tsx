@@ -1,10 +1,14 @@
 import type { Metadata } from "next";
-import { UnderConstruction } from "@/components/under-construction";
+import { Suspense } from "react";
+import { BudgetsView } from "@/components/ledger/budgets-view";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export const metadata: Metadata = { title: "Budgets" };
 
-export default function Page() {
+export default function BudgetsPage() {
   return (
-    <UnderConstruction title="Budgets" backHref="/app/dashboard" backLabel="Back to dashboard" />
+    <Suspense fallback={<Skeleton className="h-64 w-full rounded-xl" />}>
+      <BudgetsView />
+    </Suspense>
   );
 }

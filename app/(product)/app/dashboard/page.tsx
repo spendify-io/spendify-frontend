@@ -1,12 +1,13 @@
-import { ChevronRight, ReceiptText, UserRound, Wallet } from "lucide-react";
+import { ChevronRight, PiggyBank, ReceiptText, UserRound, Wallet } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
 const firstSteps = [
+  { title: "Add your first expense", href: "/app/transactions", icon: Wallet },
+  { title: "Set a monthly budget", href: "/app/dashboard/budgets", icon: PiggyBank },
   { title: "Create your first invoice", href: "/app/dashboard/invoices", icon: ReceiptText },
-  { title: "Add your first expense", href: "/app/dashboard/reports", icon: Wallet },
   { title: "Complete your profile", href: "/app/settings/profile", icon: UserRound },
 ];
 
