@@ -15,7 +15,7 @@ export class ApiError extends Error {
   }
 }
 
-async function messageOf(res: Response): Promise<string> {
+export async function messageOf(res: Response): Promise<string> {
   try {
     const body: unknown = await res.json();
     const message = (body as { message?: unknown })?.message;
@@ -46,14 +46,15 @@ function refreshSession(): Promise<boolean> {
 type ApiInit = Omit<RequestInit, "body"> & { json?: unknown };
 
 /**
- * Same-origin call to the API through the /api rewrite. On a 401 it refreshes
- * the session once and retries; auth routes themselves are never retried.
+ * Same-origin call to the API through the /api rewrite, answering the raw
+ * Response (streams use this). On a 401 it refreshes the session once and
+ * retries; auth routes themselves are never retried.
  */
-export async function api<T>(path: string, init: ApiInit = {}): Promise<T> {
+export async function apiFetch(path: string, init: ApiInit = {}): Promise<Response> {
   const { json, headers, ...rest } = init;
   const send = () => {
     const h = new Headers(headers);
-    h.set("accept", "application/json");
+    if (!h.has("accept")) h.set("accept", "application/json");
     if (json !== undefined) h.set("content-type", "application/json");
     return fetch(path, {
       credentials: "same-origin",
@@ -67,6 +68,12 @@ export async function api<T>(path: string, init: ApiInit = {}): Promise<T> {
   if (res.status === 401 && !path.startsWith("/api/auth/")) {
     if (await refreshSession()) res = await send();
   }
+  return res;
+}
+
+/** Like apiFetch, for JSON answers: throws ApiError on a non-2xx status. */
+export async function api<T>(path: string, init: ApiInit = {}): Promise<T> {
+  const res = await apiFetch(path, init);
   if (!res.ok) throw new ApiError(res.status, await messageOf(res));
   if (res.status === 204) return undefined as T;
   return (await res.json()) as T;

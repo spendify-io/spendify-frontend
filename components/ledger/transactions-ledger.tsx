@@ -14,6 +14,7 @@ import {
   X,
 } from "lucide-react";
 import { useCallback, useState } from "react";
+import { useAgentSelection } from "@/components/agent/agent-provider";
 import { Button } from "@/components/ui/button";
 import {
   Empty,
@@ -186,6 +187,8 @@ export function TransactionsLedger() {
   const selectedIds = Object.keys(rowSelection).filter(
     (id) => rowSelection[id],
   );
+  // "These" in a message to the assistant means the selected rows.
+  useAgentSelection(selectedIds);
 
   async function bulkCategorize(categoryId: string | null) {
     try {

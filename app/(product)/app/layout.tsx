@@ -1,3 +1,6 @@
+import { AgentPanel } from "@/components/agent/agent-panel";
+import { AgentProvider } from "@/components/agent/agent-provider";
+import { AgentToggle } from "@/components/agent/agent-toggle";
 import { AppBreadcrumb } from "@/components/app-breadcrumb";
 import { AppSidebar } from "@/components/app-sidebar";
 import { ModeToggle } from "@/components/mode-toggle";
@@ -15,18 +18,24 @@ export default function ProductLayout({ children }: LayoutProps<"/app">) {
   return (
     <SessionProvider sessionPromise={sessionPromise}>
       <QueryProvider>
-        <SidebarProvider>
-          <AppSidebar />
-          <SidebarInset>
-            <header className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-2 border-b bg-background/85 px-4 backdrop-blur-md md:px-6">
-              <SidebarTrigger className="-ml-1" />
-              <Separator orientation="vertical" className="mr-1 data-vertical:h-4 data-vertical:self-center" />
-              <AppBreadcrumb />
-              <ModeToggle className="ml-auto" />
-            </header>
-            <div className="flex-1 p-4 sm:p-6 lg:p-10">{children}</div>
-          </SidebarInset>
-        </SidebarProvider>
+        <AgentProvider>
+          <SidebarProvider>
+            <AppSidebar />
+            <SidebarInset>
+              <header className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-2 border-b bg-background/85 px-4 backdrop-blur-md md:px-6">
+                <SidebarTrigger className="-ml-1" />
+                <Separator orientation="vertical" className="mr-1 data-vertical:h-4 data-vertical:self-center" />
+                <AppBreadcrumb />
+                <AgentToggle className="ml-auto" />
+                <ModeToggle />
+              </header>
+              <div className="flex flex-1">
+                <div className="min-w-0 flex-1 p-4 sm:p-6 lg:p-10">{children}</div>
+                <AgentPanel />
+              </div>
+            </SidebarInset>
+          </SidebarProvider>
+        </AgentProvider>
       </QueryProvider>
     </SessionProvider>
   );

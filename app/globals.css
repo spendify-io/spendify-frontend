@@ -178,3 +178,11 @@
     animation: none;
   }
 }
+
+/* Toasts move left of the assistant panel while it is open on wide screens.
+   The panel sets --agent-panel-width on <html>. */
+@media (width >= 48rem) {
+  [data-slot="toast-viewport"] {
+    right: calc(var(--agent-panel-width, 0px) + 1rem);
+  }
+}
