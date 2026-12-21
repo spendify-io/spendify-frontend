@@ -26,7 +26,7 @@ export function MobileNav({ account }: { account: React.ReactNode }) {
       open={openOn === pathname}
       onOpenChange={(open) => setOpenOn(open ? pathname : null)}
     >
-      <SheetTrigger render={<Button variant="outline" size="icon-lg" className="md:hidden" />}>
+      <SheetTrigger render={<Button variant="outline" size="icon-lg" className="lg:hidden" />}>
         <Menu />
         <span className="sr-only">Open menu</span>
       </SheetTrigger>

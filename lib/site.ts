@@ -15,18 +15,17 @@ import {
 export const site = {
   name: "Spendify",
   description:
-    "Spendify is the most intuitive, affordable, and smart way to automate your freelancer business and focus on what really matters.",
-  tagline: "Just wow your expenses with amazing invoices.",
+    "Tell Spendify what you spent, in plain words. It records and files the expense, keeps your budgets honest, and asks before it changes anything in bulk.",
+  tagline: "Autonomous finance for modern builders.",
   repoUrl: "https://github.com/ayushsoni1010/spendify",
-  starBadgeUrl:
-    "https://img.shields.io/github/stars/ayushsoni1010/spendify.svg?style=social&label=Star",
 } as const;
 
 export type NavLink = { title: string; href: string };
 
 /** Links in the marketing header and its mobile sheet. */
 export const headerLinks: NavLink[] = [
-  { title: "Features", href: "/features" },
+  { title: "Features", href: "/#features" },
+  { title: "Pricing", href: "/#pricing" },
   { title: "Open Source", href: "/opensource" },
   { title: "Sponsor", href: "/sponsor" },
   { title: "About Us", href: "/about" },
@@ -34,7 +33,8 @@ export const headerLinks: NavLink[] = [
 
 /** The footer's Product column. */
 export const footerProductLinks: NavLink[] = [
-  { title: "Features", href: "/features" },
+  { title: "Features", href: "/#features" },
+  { title: "Pricing", href: "/#pricing" },
   { title: "Brand Assets", href: "/brand-assets" },
   { title: "Open Source", href: "/opensource" },
   { title: "Sponsor", href: "/sponsor" },

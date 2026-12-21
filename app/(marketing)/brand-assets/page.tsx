@@ -35,7 +35,7 @@ export default function BrandAssetsPage() {
           alt=""
           width={680}
           height={563}
-          className="h-auto w-full animate-float [--float-distance:-12px]"
+          className="h-auto w-full"
         />
       </div>
     </section>

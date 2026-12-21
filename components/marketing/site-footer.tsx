@@ -80,8 +80,8 @@ export function SiteFooter() {
             className={cn("font-semibold text-foreground underline-offset-4 hover:underline")}
           >
             Spendify
-          </a>{" "}
-          | Open Source Software 💜
+          </a>
+          . Open source software.
         </p>
       </div>
     </footer>
