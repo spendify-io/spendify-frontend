@@ -164,7 +164,7 @@ const Invoice = z.strictObject({
 
 const StatementLine = z.strictObject({
   lineRef: Text(128).describe(
-    'Stable hash of account, date, amount, description and position. Spendify dedupes on it, so the same line in a re-uploaded statement must get the same lineRef.',
+    "Stable hash of account, date, amount, description and occurrence: how many identical lines (same date, amount and description) come before it in the statement, from 0. Not the line's position on the page. Spendify dedupes on it, so a line must get the same lineRef in every statement that shows it, overlapping periods included.",
   ),
   postedOn: CalendarDate,
   description: Text(500),

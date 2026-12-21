@@ -23,6 +23,7 @@ const VERBS: Record<string, Verbs> = {
   archive_category: { running: "Archiving a category", done: "Archived the category", failed: "archive the category" },
   create_budget: { running: "Creating a budget", done: "Created the budget", failed: "create the budget" },
   update_budget: { running: "Changing a budget", done: "Changed the budget", failed: "change the budget" },
+  post_ingested_transactions: { running: "Importing the document", done: "Imported the document", failed: "import the document" },
 };
 
 const fallback = (name: string): Verbs => {
@@ -88,6 +89,15 @@ function detailOf(name: string, result: unknown): string | null {
     case "create_budget":
     case "update_budget":
       return isObj(result) && typeof result.name === "string" ? result.name : null;
+    case "post_ingested_transactions": {
+      if (!isObj(result)) return null;
+      const parts = [
+        [Number(result.added) || 0, "added"],
+        [Number(result.attached) || 0, "attached"],
+        [Number(result.skipped) || 0, "already there"],
+      ] as const;
+      return parts.filter(([count]) => count > 0).map(([count, what]) => `${count} ${what}`).join(" · ") || "Nothing added";
+    }
     default:
       return null;
   }

@@ -14,6 +14,7 @@ import {
 
 const labels: Record<string, string> = {
   transactions: "Transactions",
+  documents: "Documents",
   reports: "Reports",
   budgets: "Budgets",
   schedules: "Schedules",

@@ -1,7 +1,7 @@
 "use client";
 
-import { ArrowUp, Square } from "lucide-react";
-import { useState, type FormEvent, type KeyboardEvent } from "react";
+import { ArrowUp, CircleAlert, Paperclip, Square, X } from "lucide-react";
+import { useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import {
   InputGroup,
   InputGroupAddon,
@@ -9,9 +9,12 @@ import {
   InputGroupText,
   InputGroupTextarea,
 } from "@/components/ui/input-group";
+import { Spinner } from "@/components/ui/spinner";
 import type { AgentChat } from "@/hooks/use-agent-chat";
-import { pendingApprovals } from "@/lib/agent/chat-state";
+import { useDocumentUpload } from "@/hooks/use-documents";
+import { isReview, pendingApprovals } from "@/lib/agent/chat-state";
 import { MAX_MESSAGE } from "@/lib/agent/page-context";
+import { UPLOAD_ACCEPT } from "@/lib/documents/upload";
 
 interface ComposerProps {
   chat: AgentChat;
@@ -26,6 +29,25 @@ export function AgentComposer({ chat, selectedCount, onSend }: ComposerProps) {
   const waiting = pendingApprovals(chat.state).length > 0;
   const loading = chat.state.phase === "loading";
   const canSend = text.trim().length > 0 && !streaming && !waiting && !loading;
+  const picker = useRef<HTMLInputElement>(null);
+  const { uploads, upload, dismiss } = useDocumentUpload();
+  const current = uploads.at(-1);
+
+  // A document goes for reading and its review opens here.
+  const attach = async (file: File | undefined) => {
+    if (!file) return;
+    const job = await upload(file);
+    if (job?.threadId) await chat.openThread(job.threadId);
+  };
+
+  if (isReview(chat.state)) {
+    return (
+      <p className="border-t px-4 py-3 text-sm text-muted-foreground">
+        This chat reviews {chat.state.document?.fileName ?? "a document"}. To ask the assistant
+        something, start a new chat.
+      </p>
+    );
+  }
 
   const submit = async () => {
     const message = text.trim();
@@ -51,6 +73,31 @@ export function AgentComposer({ chat, selectedCount, onSend }: ComposerProps) {
   return (
     <form onSubmit={onSubmit} className="border-t p-3">
       <InputGroup>
+        {current && (
+          <InputGroupAddon align="block-start">
+            <InputGroupText className="w-full text-xs" aria-live="polite">
+              {current.phase === "failed" ? (
+                <CircleAlert className="text-destructive" />
+              ) : (
+                <Spinner className="size-3" />
+              )}
+              <span className={current.phase === "failed" ? "min-w-0 flex-1 text-destructive" : "min-w-0 flex-1 truncate"}>
+                {current.phase === "failed"
+                  ? `${current.fileName}: ${current.error}`
+                  : current.phase === "uploading"
+                    ? `Uploading ${current.fileName} · ${Math.round(current.progress * 100)}%`
+                    : current.phase === "sending"
+                      ? `Sending ${current.fileName} for reading`
+                      : `Checking ${current.fileName}`}
+              </span>
+              {current.phase === "failed" && (
+                <InputGroupButton size="icon-xs" aria-label="Dismiss" onClick={() => dismiss(current.key)}>
+                  <X />
+                </InputGroupButton>
+              )}
+            </InputGroupText>
+          </InputGroupAddon>
+        )}
         {selectedCount > 0 && (
           <InputGroupAddon align="block-start">
             <InputGroupText className="text-xs">
@@ -75,7 +122,30 @@ export function AgentComposer({ chat, selectedCount, onSend }: ComposerProps) {
           className="max-h-40 min-h-14"
           autoFocus
         />
-        <InputGroupAddon align="block-end" className="justify-end">
+        <InputGroupAddon align="block-end" className="justify-between">
+          <input
+            ref={picker}
+            type="file"
+            accept={UPLOAD_ACCEPT}
+            className="sr-only"
+            tabIndex={-1}
+            aria-hidden
+            onChange={(event) => {
+              void attach(event.target.files?.[0]);
+              event.target.value = "";
+            }}
+          />
+          <InputGroupButton
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            aria-label="Upload a statement, receipt or invoice"
+            title="Upload a statement, receipt or invoice"
+            disabled={streaming || loading || (current !== undefined && current.phase !== "failed")}
+            onClick={() => picker.current?.click()}
+          >
+            <Paperclip />
+          </InputGroupButton>
           {streaming ? (
             <InputGroupButton
               type="button"

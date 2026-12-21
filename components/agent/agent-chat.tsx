@@ -1,6 +1,6 @@
 "use client";
 
-import { History, SquarePen, X } from "lucide-react";
+import { FileText, History, SquarePen, X } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useCallback, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -63,8 +63,11 @@ function HistoryMenu({ disabled }: { disabled: boolean }) {
               className="flex items-baseline justify-between gap-3"
               data-current={thread.id === current || undefined}
             >
-              <span className="min-w-0 truncate data-current:font-medium">
-                {thread.title ?? "Untitled chat"}
+              <span className="flex min-w-0 items-center gap-1.5 data-current:font-medium">
+                {thread.graph === "ingestion_review" && (
+                  <FileText className="size-3.5 shrink-0 text-muted-foreground" aria-label="Document review" />
+                )}
+                <span className="truncate">{thread.title ?? "Untitled chat"}</span>
               </span>
               {/* Rendered only after the menu opens, so the clock is read on the client. */}
               <span className="shrink-0 text-xs text-muted-foreground">{ago(thread.lastActivityAt)}</span>

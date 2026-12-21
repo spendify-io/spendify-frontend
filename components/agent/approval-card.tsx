@@ -25,6 +25,7 @@ import type {
 } from "@/lib/contracts/agent";
 import { formatDay, formatMoney } from "@/lib/format";
 import { ApprovalEdit, canEdit } from "./approval-edit";
+import { DocumentImportCard } from "./document-import-card";
 
 const RISK_LABELS: Record<RiskTier, string> = {
   READ: "Read only",
@@ -150,6 +151,9 @@ function PreviewBody({ preview }: { preview: Preview }) {
     }
     case "record_change":
       return <FieldTable rows={preview.fields} />;
+    case "document_import":
+      // Drawn by DocumentImportCard.
+      return null;
   }
 }
 
@@ -182,6 +186,10 @@ export function ApprovalCard({ approval, choice, waitingCount, busy, onChoose }:
   const pending = approval.status === "PENDING";
   const summary = summaryOf(preview);
   const others = waitingCount - 1;
+
+  if (preview.kind === "document_import") {
+    return <DocumentImportCard approval={approval} preview={preview} busy={busy} onChoose={onChoose} />;
+  }
 
   return (
     <Card size="sm" className={pending ? "ring-attention/45" : "opacity-80"}>

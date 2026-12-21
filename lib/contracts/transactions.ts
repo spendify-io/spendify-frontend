@@ -113,6 +113,12 @@ export const ListTransactionsQuery = PageQuery.extend({
   categoryId: CategoryFilter.optional(),
   from: IsoDate.optional().describe('Earliest date, inclusive'),
   to: IsoDate.optional().describe('Latest date, inclusive'),
+  source: TxnSource.optional().describe(
+    'How it was recorded; INGESTION means imported from a document',
+  ),
+  document: Id.optional().describe(
+    'Only transactions imported from, or with a receipt from, this document (an ingestion job id)',
+  ),
 });
 export type ListTransactionsQuery = z.infer<typeof ListTransactionsQuery>;
 
@@ -161,6 +167,10 @@ export const Transaction = z.object({
   /** 0 to 1 when the agent or ingestion chose the category. */
   categoryConfidence: z.number().nullable(),
   source: TxnSource,
+  /** The document (ingestion job) this was imported from. */
+  ingestionJobId: z.uuid().nullable(),
+  /** The receipt or invoice (ingestion job) attached to it. */
+  receiptJobId: z.uuid().nullable(),
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),
 });

@@ -25,9 +25,10 @@ import {
 import { Spinner } from "@/components/ui/spinner";
 import { Trace, TraceIcon, TraceLine, TraceTitle } from "@/components/ui/trace";
 import type { AgentChat } from "@/hooks/use-agent-chat";
-import { pendingApprovals } from "@/lib/agent/chat-state";
+import { isReview, pendingApprovals } from "@/lib/agent/chat-state";
 import type { Approval, ApprovalDecision, TranscriptItem } from "@/lib/contracts/agent";
 import { ApprovalCard } from "./approval-card";
+import { DocumentStatus } from "./document-status";
 import { ReasoningLine } from "./reasoning-line";
 import { ToolCall } from "./tool-call";
 import { UiBlockView } from "./ui-blocks";
@@ -53,6 +54,7 @@ export function AgentTranscript({ chat, onSuggest }: TranscriptProps) {
   const pending = pendingApprovals(state);
   const [choices, setChoices] = useState<Record<string, ApprovalDecision>>({});
   const streaming = state.phase === "streaming";
+  const review = isReview(state);
 
   if (state.phase === "loading") {
     return (
@@ -63,7 +65,7 @@ export function AgentTranscript({ chat, onSuggest }: TranscriptProps) {
     );
   }
 
-  if (!state.items.length && !streaming) {
+  if (!state.items.length && !streaming && !review) {
     return (
       <div className="flex flex-1 flex-col justify-center overflow-y-auto">
         <Empty className="border-none">
@@ -142,6 +144,11 @@ export function AgentTranscript({ chat, onSuggest }: TranscriptProps) {
       <MessageScroller className="flex-1">
         <MessageScrollerViewport aria-label="Chat with the assistant">
           <MessageScrollerContent className="gap-4 px-4 py-4">
+            {review && (
+              <MessageScrollerItem>
+                <DocumentStatus chat={chat} />
+              </MessageScrollerItem>
+            )}
             {/* Items already there when the chat opens stay still; new ones arrive. */}
             <AnimatePresence initial={false}>
               {state.items.map((item) => (

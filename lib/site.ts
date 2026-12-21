@@ -3,6 +3,7 @@ import {
   CalendarClock,
   ChartSpline,
   FileText,
+  FileUp,
   House,
   PiggyBank,
   Settings,
@@ -51,6 +52,7 @@ export type AppNavLink = NavLink & { icon: LucideIcon };
 export const appNav: AppNavLink[] = [
   { title: "Overview", href: "/dashboard", icon: House },
   { title: "Transactions", href: "/dashboard/transactions", icon: ArrowLeftRight },
+  { title: "Documents", href: "/dashboard/documents", icon: FileUp },
   { title: "Budgets", href: "/dashboard/budgets", icon: PiggyBank },
   { title: "Schedules", href: "/dashboard/schedules", icon: CalendarClock },
   { title: "Invoices", href: "/dashboard/invoices", icon: FileText },

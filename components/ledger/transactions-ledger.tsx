@@ -8,6 +8,7 @@ import type {
 import {
   ChevronLeft,
   ChevronRight,
+  FileText,
   Plus,
   ReceiptText,
   Search,
@@ -43,6 +44,7 @@ import {
 } from "@/components/ui/select";
 import { toast } from "@/components/ui/toast";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
+import { useDocument } from "@/hooks/use-documents";
 import {
   useCategories,
   useTransactions,
@@ -50,7 +52,7 @@ import {
 } from "@/hooks/use-ledger";
 import { transactionsApi, type TransactionQuery } from "@/lib/api/ledger";
 import type { Category } from "@/lib/contracts/categories";
-import type { Transaction, TxnType } from "@/lib/contracts/transactions";
+import type { Transaction, TxnSource, TxnType } from "@/lib/contracts/transactions";
 import { parseFilterPhrase, phraseHasFilters, type PhraseFilters } from "@/lib/filter-phrase";
 import { formatDayRange, todayIso } from "@/lib/format";
 import { errorMessage } from "@/lib/form-errors";
@@ -85,9 +87,17 @@ const TYPE_FILTERS = [
   { value: "TRANSFER", label: "Transfers" },
 ];
 
+const SOURCE_FILTERS = [
+  { value: ALL, label: "All sources" },
+  { value: "INGESTION", label: "From documents" },
+  { value: "MANUAL", label: "Added by you" },
+  { value: "AGENT", label: "By the assistant" },
+];
+
 interface Filters {
   search: string;
   type: TxnType | typeof ALL;
+  source: TxnSource | typeof ALL;
   /** A category id, "none" or ALL. */
   category: string;
   from: string;
@@ -97,6 +107,7 @@ interface Filters {
 const NO_FILTERS: Filters = {
   search: "",
   type: ALL,
+  source: ALL,
   category: ALL,
   from: "",
   to: "",
@@ -120,7 +131,11 @@ export function TransactionsLedger() {
   // ?new=1 (from the command menu) opens the sheet for a new transaction;
   // closing it drops the parameter.
   const router = useRouter();
-  const wantsNew = useSearchParams().get("new") === "1";
+  const params = useSearchParams();
+  const wantsNew = params.get("new") === "1";
+  // ?document=<id> (from Documents) shows what one document added.
+  const documentId = params.get("document");
+  const sourceDocument = useDocument(documentId);
   const sheetOpen = sheet.open || wantsNew;
   const sheetTransaction = wantsNew ? null : sheet.transaction;
   const onSheetOpenChange = (open: boolean) => {
@@ -132,6 +147,8 @@ export function TransactionsLedger() {
   const query: TransactionQuery = {
     q: search || undefined,
     type: filters.type === ALL ? undefined : filters.type,
+    source: filters.source === ALL ? undefined : filters.source,
+    document: documentId ?? undefined,
     categoryId: filters.category === ALL ? undefined : filters.category,
     from: filters.from || undefined,
     to: filters.to || undefined,
@@ -335,6 +352,24 @@ export function TransactionsLedger() {
             ))}
           </SelectContent>
         </Select>
+        <Select
+          value={filters.source}
+          onValueChange={(value) =>
+            updateFilters({ source: (value ?? ALL) as Filters["source"] })
+          }
+          items={SOURCE_FILTERS}
+        >
+          <SelectTrigger aria-label="Source" className="w-40">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent alignItemWithTrigger={false}>
+            {SOURCE_FILTERS.map((option) => (
+              <SelectItem key={option.value} value={option.value}>
+                {option.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
         <CategoryFilter
           value={filters.category}
           onValueChange={(category) => updateFilters({ category })}
@@ -361,6 +396,22 @@ export function TransactionsLedger() {
             onChange={(event) => updateFilters({ to: event.target.value })}
           />
         </div>
+        {documentId && (
+          <Button
+            variant="secondary"
+            onClick={() => {
+              router.replace("/dashboard/transactions", { scroll: false });
+              setPagination((current) => ({ ...current, pageIndex: 0 }));
+            }}
+            aria-label="Show transactions from every source"
+          >
+            <FileText data-icon="inline-start" />
+            <span className="max-w-48 truncate">
+              From {sourceDocument.data?.fileName ?? "one document"}
+            </span>
+            <X data-icon="inline-end" />
+          </Button>
+        )}
         {filtered && (
           <Button variant="ghost" onClick={() => updateFilters(NO_FILTERS)}>
             <X data-icon="inline-start" />

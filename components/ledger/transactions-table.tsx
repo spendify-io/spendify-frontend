@@ -11,7 +11,7 @@ import {
   type Updater,
 } from "@tanstack/react-table";
 import { cn } from "cn";
-import { EllipsisVertical, Pencil, Trash2 } from "lucide-react";
+import { EllipsisVertical, ExternalLink, FileText, Paperclip, Pencil, Trash2 } from "lucide-react";
 import { useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -32,6 +32,7 @@ import {
 } from "@/components/ui/table";
 import type { Category } from "@/lib/contracts/categories";
 import type { Transaction } from "@/lib/contracts/transactions";
+import { ingestionApi } from "@/lib/api/ingestion";
 import { formatDay } from "@/lib/format";
 import { SignedAmount } from "./signed-amount";
 import { CategorySelect } from "./category-select";
@@ -109,16 +110,37 @@ export function TransactionsTable({
         helper.accessor("merchant", {
           header: "Details",
           cell: ({ row }) => {
-            const { merchant, description } = row.original;
+            const { merchant, description, source, receiptJobId } = row.original;
             return (
               <div className="min-w-40 max-w-80">
-                <p
-                  className={cn(
-                    "truncate font-medium",
-                    !merchant && "text-muted-foreground",
+                <p className="flex items-center gap-1.5">
+                  <span
+                    className={cn(
+                      "min-w-0 truncate font-medium",
+                      !merchant && "text-muted-foreground",
+                    )}
+                  >
+                    {merchant ?? description ?? "No details"}
+                  </span>
+                  {source === "INGESTION" && (
+                    <FileText
+                      className="size-3.5 shrink-0 text-muted-foreground"
+                      aria-label="Imported from a document"
+                      role="img"
+                    />
                   )}
-                >
-                  {merchant ?? description ?? "No details"}
+                  {receiptJobId && (
+                    <a
+                      href={ingestionApi.fileUrl(receiptJobId)}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="shrink-0 rounded-sm text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                      aria-label={`View the receipt for ${merchant ?? "this transaction"}`}
+                      title="View receipt"
+                    >
+                      <Paperclip className="size-3.5" />
+                    </a>
+                  )}
                 </p>
                 {merchant && description && (
                   <p className="truncate text-sm text-muted-foreground">
@@ -181,11 +203,40 @@ export function TransactionsTable({
               >
                 <EllipsisVertical />
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-40">
+              <DropdownMenuContent align="end" className="w-48">
                 <DropdownMenuItem onClick={() => onEdit(row.original)}>
                   <Pencil />
                   Edit
                 </DropdownMenuItem>
+                {row.original.receiptJobId && (
+                  <DropdownMenuItem
+                    render={
+                      <a
+                        href={ingestionApi.fileUrl(row.original.receiptJobId)}
+                        target="_blank"
+                        rel="noreferrer"
+                      />
+                    }
+                  >
+                    <Paperclip />
+                    View receipt
+                  </DropdownMenuItem>
+                )}
+                {row.original.ingestionJobId &&
+                  row.original.ingestionJobId !== row.original.receiptJobId && (
+                    <DropdownMenuItem
+                      render={
+                        <a
+                          href={ingestionApi.fileUrl(row.original.ingestionJobId)}
+                          target="_blank"
+                          rel="noreferrer"
+                        />
+                      }
+                    >
+                      <ExternalLink />
+                      View the statement
+                    </DropdownMenuItem>
+                  )}
                 <DropdownMenuItem
                   variant="destructive"
                   onClick={() => onDelete(row.original)}

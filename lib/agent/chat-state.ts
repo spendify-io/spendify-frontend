@@ -6,6 +6,7 @@ import type {
   ToolOutcome,
   TranscriptItem,
 } from "@/lib/contracts/agent";
+import type { IngestionJob } from "@/lib/contracts/ingestion";
 
 export interface ChatError {
   code: string;
@@ -24,6 +25,8 @@ export interface ChatState {
   error: ChatError | null;
   /** The assistant message receiving deltas, until it completes. */
   draftId: string | null;
+  /** For a document review: the document, as last fetched. */
+  document: IngestionJob | null;
 }
 
 export const emptyChat: ChatState = {
@@ -33,6 +36,7 @@ export const emptyChat: ChatState = {
   phase: "idle",
   error: null,
   draftId: null,
+  document: null,
 };
 
 export type ChatAction =
@@ -40,6 +44,7 @@ export type ChatAction =
   | { type: "loading" }
   | { type: "loaded"; detail: AgentThreadDetail }
   | { type: "thread"; thread: AgentThread }
+  | { type: "document"; document: IngestionJob }
   | { type: "user"; id: string; text: string }
   | { type: "unsend"; id: string }
   | { type: "start" }
@@ -197,9 +202,18 @@ function applyEvent(state: ChatState, event: SpendifyEvent): ChatState {
       return { ...state, approvals: upsertApproval(state.approvals, event.approval) };
     case "thread.updated":
       return { ...state, thread: event.thread };
+    case "waiting":
+      return {
+        ...state,
+        thread: state.thread && { ...state.thread, status: "WAITING_INGESTION" },
+      };
     case "run.completed": {
-      const status =
-        event.status === "waiting" ? "WAITING_APPROVAL" : ("IDLE" as const);
+      const waitingFor =
+        state.thread?.status === "WAITING_INGESTION" &&
+        !state.approvals.some((a) => a.status === "PENDING")
+          ? ("WAITING_INGESTION" as const)
+          : ("WAITING_APPROVAL" as const);
+      const status = event.status === "waiting" ? waitingFor : ("IDLE" as const);
       return {
         ...state,
         items: event.status === "cancelled" ? cancelRunning(state) : state.items,
@@ -233,9 +247,14 @@ export function chatReducer(state: ChatState, action: ChatAction): ChatState {
         thread: action.detail.thread,
         items: action.detail.items,
         approvals: action.detail.approvals,
+        document: action.detail.document,
       };
     case "thread":
       return { ...state, thread: action.thread };
+    case "document":
+      return state.document?.id === action.document.id
+        ? { ...state, document: action.document }
+        : state;
     case "user":
       return {
         ...state,
@@ -260,6 +279,11 @@ export function chatReducer(state: ChatState, action: ChatAction): ChatState {
     case "settled":
       return { ...state, phase: "idle", draftId: null };
   }
+}
+
+/** The chat reviews an uploaded document rather than talking with the assistant. */
+export function isReview(state: ChatState): boolean {
+  return state.thread?.graph === "ingestion_review";
 }
 
 /** Approvals still waiting for a decision, oldest first. */

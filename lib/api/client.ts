@@ -9,22 +9,37 @@ export class ApiError extends Error {
   constructor(
     readonly status: number,
     message: string,
+    /** The parsed JSON body, for answers that carry more than a message. */
+    readonly body: unknown = null,
   ) {
     super(message);
     this.name = "ApiError";
   }
 }
 
-export async function messageOf(res: Response): Promise<string> {
+async function bodyOf(res: Response): Promise<unknown> {
   try {
-    const body: unknown = await res.json();
-    const message = (body as { message?: unknown })?.message;
-    if (Array.isArray(message)) return message.join("\n");
-    if (typeof message === "string") return message;
+    return (await res.json()) as unknown;
   } catch {
-    // Not JSON; fall through.
+    return null; // Not JSON.
   }
-  return `The request failed (${res.status}). Try again.`;
+}
+
+function messageFrom(body: unknown, status: number): string {
+  const message = (body as { message?: unknown } | null)?.message;
+  if (Array.isArray(message)) return message.join("\n");
+  if (typeof message === "string") return message;
+  return `The request failed (${status}). Try again.`;
+}
+
+export async function messageOf(res: Response): Promise<string> {
+  return messageFrom(await bodyOf(res), res.status);
+}
+
+/** The ApiError for a failed response. */
+export async function apiError(res: Response): Promise<ApiError> {
+  const body = await bodyOf(res);
+  return new ApiError(res.status, messageFrom(body, res.status), body);
 }
 
 // Concurrent 401s share one refresh, so the rotating token is used once.
@@ -74,7 +89,7 @@ export async function apiFetch(path: string, init: ApiInit = {}): Promise<Respon
 /** Like apiFetch, for JSON answers: throws ApiError on a non-2xx status. */
 export async function api<T>(path: string, init: ApiInit = {}): Promise<T> {
   const res = await apiFetch(path, init);
-  if (!res.ok) throw new ApiError(res.status, await messageOf(res));
+  if (!res.ok) throw await apiError(res);
   if (res.status === 204) return undefined as T;
   return (await res.json()) as T;
 }

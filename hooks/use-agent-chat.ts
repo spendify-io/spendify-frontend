@@ -2,6 +2,7 @@
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useReducer, useRef } from "react";
+import { documentKeys } from "@/hooks/use-documents";
 import {
   toastWithUndo,
   useRefreshCategories,
@@ -18,6 +19,7 @@ import { writeStored } from "@/lib/agent/stored-value";
 import { signedMoney, transactionName } from "@/lib/agent/tool-labels";
 import { agentApi } from "@/lib/api/agent";
 import { ApiError } from "@/lib/api/client";
+import { ingestionApi } from "@/lib/api/ingestion";
 import { budgetsApi, categoriesApi } from "@/lib/api/ledger";
 import type {
   ApprovalDecision,
@@ -55,6 +57,7 @@ function useToolEffects() {
   const refreshLedger = useRefreshLedger();
   const refreshCategories = useRefreshCategories();
   const transactionToast = useTransactionUndoToast();
+  const queryClient = useQueryClient();
 
   return useCallback(
     (event: ToolDone) => {
@@ -123,9 +126,14 @@ function useToolEffects() {
         case "update_budget":
           void refreshLedger();
           return;
+        case "post_ingested_transactions":
+          // Undo lives on the document, in Documents and in the review.
+          void refreshLedger();
+          void queryClient.invalidateQueries({ queryKey: documentKeys.all });
+          return;
       }
     },
-    [refreshLedger, refreshCategories, transactionToast],
+    [queryClient, refreshLedger, refreshCategories, transactionToast],
   );
 }
 
@@ -159,7 +167,12 @@ export interface AgentChat {
   stop: () => Promise<void>;
   openThread: (id: string) => Promise<void>;
   newChat: () => void;
+  /** Sends a failed document for reading again, from its review. */
+  retryDocument: () => Promise<void>;
 }
+
+/** How often a review checks whether its document has been read. */
+const READ_POLL_MS = 1500;
 
 /**
  * One chat with the finance assistant: its transcript, folded from the
@@ -201,6 +214,14 @@ export function useAgentChat(): AgentChat {
         if (controller.current === ctrl) controller.current = null;
         dispatch({ type: "settled" });
         void queryClient.invalidateQueries({ queryKey: agentKeys.threads });
+        // A review may have finished its document: show where it ended up.
+        const doc = stateRef.current.document;
+        if (doc) {
+          void ingestionApi
+            .get(doc.id)
+            .then((document) => dispatch({ type: "document", document }))
+            .catch(() => undefined);
+        }
       }
       return started;
     },
@@ -284,6 +305,47 @@ export function useAgentChat(): AgentChat {
     [runStream],
   );
 
+  // A review whose document isn't read yet: check on it, and carry on with
+  // the review once it is. At most one automatic resume per document state,
+  // so a review that keeps answering "waiting" can't loop.
+  const { thread, document: doc, phase } = state;
+  const reviewWaiting =
+    thread?.graph === "ingestion_review" && thread.status === "WAITING_INGESTION" && phase === "idle";
+  const resumed = useRef<string | null>(null);
+  useEffect(() => {
+    if (!reviewWaiting || !thread || !doc) return;
+    if (doc.status === "NEEDS_REVIEW") {
+      const key = `${thread.id}:${doc.id}`;
+      if (resumed.current === key) return;
+      resumed.current = key;
+      void runStream((signal) =>
+        agentApi.resume(thread.id, { ingestionJobId: doc.id }, signal),
+      );
+      return;
+    }
+    if (doc.status !== "QUEUED" && doc.status !== "PROCESSING") return;
+    resumed.current = null;
+    const timer = setTimeout(() => {
+      ingestionApi
+        .get(doc.id)
+        .then((document) => dispatch({ type: "document", document }))
+        .catch(() => dispatch({ type: "document", document: { ...doc } }));
+    }, READ_POLL_MS);
+    return () => clearTimeout(timer);
+  }, [reviewWaiting, thread, doc, runStream]);
+
+  const retryDocument = useCallback(async () => {
+    const current = stateRef.current.document;
+    if (!current) return;
+    try {
+      const document = await ingestionApi.retry(current.id);
+      dispatch({ type: "document", document });
+      void queryClient.invalidateQueries({ queryKey: documentKeys.all });
+    } catch (error) {
+      dispatch({ type: "failed", error: chatError(error) });
+    }
+  }, [queryClient]);
+
   const retry = useCallback(async () => {
     const id = stateRef.current.thread?.id;
     if (!id || controller.current) return;
@@ -309,5 +371,5 @@ export function useAgentChat(): AgentChat {
   // Leaving the app ends any run in progress.
   useEffect(() => () => controller.current?.abort(), []);
 
-  return { state, send, decide, retry, stop, openThread, newChat };
+  return { state, send, decide, retry, stop, openThread, newChat, retryDocument };
 }
