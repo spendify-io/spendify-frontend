@@ -12,7 +12,7 @@ export function AccountActions({ user, stacked }: { user: SessionUser; stacked?:
   return (
     <div className={cn("flex items-center gap-2", stacked && "w-full")}>
       <Link
-        href="/app/dashboard"
+        href="/dashboard"
         className={cn(buttonVariants({ size: "lg" }), stacked && "flex-1")}
       >
         Continue as {firstName(user)}

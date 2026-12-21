@@ -5,7 +5,7 @@ import { verifyAccessToken } from "@/lib/jwt";
 import { safeNextPath } from "@/lib/redirect";
 
 /**
- * GET /api/auth/resume?next=/app/...
+ * GET /api/auth/resume?next=/dashboard/...
  *
  * proxy.ts sends page requests here when the access cookie is missing or
  * expired. The refresh cookie is scoped to /api/auth, so this is the first

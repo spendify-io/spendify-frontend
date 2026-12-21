@@ -190,7 +190,7 @@ function BudgetCard({
         </p>
         <BudgetProgress budget={budget} />
         <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-          <span className={over ? "font-medium text-destructive" : "text-muted-foreground"}>
+          <span className={over ? "font-medium text-over" : "text-muted-foreground"}>
             {over
               ? `${formatMagnitude(budget.remaining, budget.currency)} over`
               : `${formatMoney(budget.remaining, budget.currency)} left`}
@@ -213,17 +213,17 @@ function BudgetState({ budget }: { budget: BudgetStatus }) {
   if (budget.state !== "ACTIVE") {
     return <Badge variant="outline">{budget.state === "UPCOMING" ? "Upcoming" : "Ended"}</Badge>;
   }
-  if (budget.pace === "OVER_BUDGET") return <Badge variant="destructive">{PACE_TEXT.OVER_BUDGET}</Badge>;
+  if (budget.pace === "OVER_BUDGET") return <Badge variant="outline" className="border-over/40 text-over">{PACE_TEXT.OVER_BUDGET}</Badge>;
   if (budget.pace === "OVER_PACE") {
     return (
-      <Badge variant="outline" className="border-amber-500/40 text-amber-700 dark:text-amber-400">
+      <Badge variant="outline" className="border-attention/40 text-attention">
         {PACE_TEXT.OVER_PACE}
       </Badge>
     );
   }
   if (budget.alert) {
     return (
-      <Badge variant="outline" className="border-amber-500/40 text-amber-700 dark:text-amber-400">
+      <Badge variant="outline" className="border-attention/40 text-attention">
         Reached {budget.alertAtPct}%
       </Badge>
     );

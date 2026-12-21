@@ -29,14 +29,14 @@ export const metadata: Metadata = { title: "Settings" };
 type Row = { title: string; href: string; icon: LucideIcon };
 
 const accountRows: Row[] = [
-  { title: "Account", href: "/app/settings/profile", icon: UserRound },
-  { title: "Preferences", href: "/app/settings/preferences", icon: SlidersHorizontal },
+  { title: "Account", href: "/dashboard/settings/profile", icon: UserRound },
+  { title: "Preferences", href: "/dashboard/settings/preferences", icon: SlidersHorizontal },
 ];
 
 const categoryRows: Row[] = [
-  { title: "Income", href: "/app/settings/category?kind=INCOME", icon: CircleDollarSign },
-  { title: "Expense", href: "/app/settings/category?kind=EXPENSE", icon: HandCoins },
-  { title: "Budget", href: "/app/dashboard/budgets", icon: PiggyBank },
+  { title: "Income", href: "/dashboard/settings/category?kind=INCOME", icon: CircleDollarSign },
+  { title: "Expense", href: "/dashboard/settings/category?kind=EXPENSE", icon: HandCoins },
+  { title: "Budget", href: "/dashboard/budgets", icon: PiggyBank },
 ];
 
 function LinkRows({ rows }: { rows: Row[] }) {
@@ -70,7 +70,7 @@ async function ProfileCard() {
         <div className="min-w-0">
           <p className="truncate text-xl font-semibold">{displayName(user)}</p>
           <p className="truncate text-muted-foreground">{user.email}</p>
-          <Link href="/app/settings/profile" className={buttonVariants({ className: "mt-4" })}>
+          <Link href="/dashboard/settings/profile" className={buttonVariants({ className: "mt-4" })}>
             View more profile settings
           </Link>
         </div>

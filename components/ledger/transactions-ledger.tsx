@@ -13,6 +13,7 @@ import {
   Search,
   X,
 } from "lucide-react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useState } from "react";
 import { useAgentSelection } from "@/components/agent/agent-provider";
 import { Button } from "@/components/ui/button";
@@ -97,6 +98,16 @@ export function TransactionsLedger() {
     transaction: null,
   });
   const notify = useTransactionUndoToast();
+  // ?new=1 (from the command menu) opens the sheet for a new transaction;
+  // closing it drops the parameter.
+  const router = useRouter();
+  const wantsNew = useSearchParams().get("new") === "1";
+  const sheetOpen = sheet.open || wantsNew;
+  const sheetTransaction = wantsNew ? null : sheet.transaction;
+  const onSheetOpenChange = (open: boolean) => {
+    if (!open && wantsNew) router.replace("/dashboard/transactions", { scroll: false });
+    setSheet((current) => ({ ...current, open }));
+  };
 
   const search = useDebouncedValue(filters.search.trim(), 300);
   const query: TransactionQuery = {
@@ -449,9 +460,9 @@ export function TransactionsLedger() {
       )}
 
       <TransactionSheet
-        open={sheet.open}
-        onOpenChange={(open) => setSheet((current) => ({ ...current, open }))}
-        transaction={sheet.transaction}
+        open={sheetOpen}
+        onOpenChange={onSheetOpenChange}
+        transaction={sheetTransaction}
         categories={allCategories}
       />
     </div>

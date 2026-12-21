@@ -14,7 +14,15 @@ const nextConfig: NextConfig = {
     },
   },
   async redirects() {
-    return [{ source: "/app", destination: "/app/dashboard", permanent: false }];
+    // The product moved from /app to /dashboard, and /signup became /register.
+    // Redirects run before proxy.ts, so old bookmarks land on the new pages.
+    return [
+      { source: "/app", destination: "/dashboard", permanent: false },
+      { source: "/app/dashboard", destination: "/dashboard", permanent: false },
+      { source: "/app/dashboard/:path*", destination: "/dashboard/:path*", permanent: false },
+      { source: "/app/:path*", destination: "/dashboard/:path*", permanent: false },
+      { source: "/signup", destination: "/register", permanent: false },
+    ];
   },
   // The browser talks to the API through this origin, so session cookies are
   // first-party. Route handlers under app/api (such as /api/auth/resume) are

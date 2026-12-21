@@ -1,12 +1,12 @@
 const PLACEHOLDER_ORIGIN = "http://spendify.invalid";
 
 /**
- * Returns `raw` only if it is a path on this site ("/app/..."), else the
+ * Returns `raw` only if it is a path on this site ("/dashboard/..."), else the
  * fallback. Blocks absolute URLs, protocol-relative "//host" and "/\host".
  */
 export function safeNextPath(
   raw: string | null | undefined,
-  fallback = "/app/dashboard",
+  fallback = "/dashboard",
 ): string {
   if (!raw || !raw.startsWith("/") || raw.startsWith("//") || raw.startsWith("/\\")) {
     return fallback;

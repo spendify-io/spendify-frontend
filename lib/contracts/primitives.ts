@@ -42,3 +42,35 @@ export const PageQuery = z.object({
 /** True when at least one key has a value. For "change something" inputs. */
 export const hasSomeValue = (value: object) =>
   Object.values(value).some((field) => field !== undefined);
+
+/** Currency codes this runtime can format; null where Intl can't list them. */
+const KNOWN_CURRENCIES: ReadonlySet<string> | null = (() => {
+  try {
+    return new Set(Intl.supportedValuesOf('currency'));
+  } catch {
+    return null;
+  }
+})();
+
+/** A workspace's home currency: an ISO 4217 code Spendify can format. */
+export const WorkspaceCurrency = CurrencyCode.refine(
+  (code) => !KNOWN_CURRENCIES || KNOWN_CURRENCIES.has(code),
+  { error: "Spendify doesn't know that currency code" },
+);
+
+function isTimeZone(value: string): boolean {
+  try {
+    return Boolean(Intl.DateTimeFormat('en-US', { timeZone: value }));
+  } catch {
+    return false;
+  }
+}
+
+/** An IANA time zone, e.g. "Asia/Kolkata". Dates like "today" follow it. */
+export const TimeZone = z
+  .string()
+  .trim()
+  .min(1, { error: 'Choose a time zone' })
+  .max(64)
+  .refine(isTimeZone, { error: 'Use a time zone like Asia/Kolkata' })
+  .describe('IANA time zone, e.g. "Asia/Kolkata"');

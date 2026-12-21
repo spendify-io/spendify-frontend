@@ -45,7 +45,7 @@ export function SignedAmount({ transaction }: { transaction: Transaction }) {
   if (transaction.type === "EXPENSE") return <span>−{amount}</span>;
   if (transaction.type === "INCOME") {
     return (
-      <span className="text-emerald-700 dark:text-emerald-400">+{amount}</span>
+      <span className="text-money-in">+{amount}</span>
     );
   }
   return <span className="text-muted-foreground">{amount}</span>;

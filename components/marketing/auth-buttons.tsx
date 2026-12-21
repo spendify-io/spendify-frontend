@@ -12,7 +12,7 @@ export function AuthButtons({ stacked }: { stacked?: boolean }) {
         Log in
       </Link>
       <Link
-        href="/signup"
+        href="/register"
         className={cn(buttonVariants({ size: "lg" }), stacked && "flex-1")}
       >
         Sign up

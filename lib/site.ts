@@ -5,6 +5,10 @@ import {
   FileText,
   House,
   PiggyBank,
+  Settings,
+  SlidersHorizontal,
+  Tags,
+  UserRound,
   type LucideIcon,
 } from "lucide-react";
 
@@ -43,17 +47,25 @@ export const footerSupportLinks: NavLink[] = [
 
 export type AppNavLink = NavLink & { icon: LucideIcon };
 
-/** The product sidebar. Home matches only itself; the rest match subpaths. */
+/** The product sidebar. Overview matches only itself; the rest match subpaths. */
 export const appNav: AppNavLink[] = [
-  { title: "Home", href: "/app/dashboard", icon: House },
-  { title: "Transactions", href: "/app/transactions", icon: ArrowLeftRight },
-  { title: "Reports", href: "/app/dashboard/reports", icon: ChartSpline },
-  { title: "Budgets", href: "/app/dashboard/budgets", icon: PiggyBank },
-  { title: "Schedules", href: "/app/dashboard/schedules", icon: CalendarClock },
-  { title: "Invoices", href: "/app/dashboard/invoices", icon: FileText },
+  { title: "Overview", href: "/dashboard", icon: House },
+  { title: "Transactions", href: "/dashboard/transactions", icon: ArrowLeftRight },
+  { title: "Budgets", href: "/dashboard/budgets", icon: PiggyBank },
+  { title: "Schedules", href: "/dashboard/schedules", icon: CalendarClock },
+  { title: "Invoices", href: "/dashboard/invoices", icon: FileText },
+  { title: "Reports", href: "/dashboard/reports", icon: ChartSpline },
+];
+
+/** Settings pages, for the command menu and the breadcrumb. */
+export const settingsNav: AppNavLink[] = [
+  { title: "Settings", href: "/dashboard/settings", icon: Settings },
+  { title: "Profile", href: "/dashboard/settings/profile", icon: UserRound },
+  { title: "Preferences", href: "/dashboard/settings/preferences", icon: SlidersHorizontal },
+  { title: "Categories", href: "/dashboard/settings/category", icon: Tags },
 ];
 
 export function isActivePath(pathname: string, href: string): boolean {
-  if (href === "/app/dashboard") return pathname === href;
+  if (href === "/dashboard") return pathname === href;
   return pathname === href || pathname.startsWith(`${href}/`);
 }

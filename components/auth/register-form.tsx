@@ -1,7 +1,9 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useSyncExternalStore } from "react";
 import { Controller, useForm } from "react-hook-form";
+import { CurrencyPicker } from "@/components/settings/locale-pickers";
 import { Button } from "@/components/ui/button";
 import {
   Field,
@@ -15,20 +17,38 @@ import { Spinner } from "@/components/ui/spinner";
 import { toast } from "@/components/ui/toast";
 import { ApiError, authApi } from "@/lib/api/client";
 import { SignupInput } from "@/lib/contracts/auth";
+import { deviceTimeZone, guessCurrency } from "@/lib/locale";
 import { PasswordInput } from "./password-input";
 
-export function SignupForm({ className }: { className?: string }) {
+const noSubscribe = () => () => {};
+
+/** A first guess at the home currency, from the browser's language region. */
+function useGuessedCurrency(): string {
+  return useSyncExternalStore(
+    noSubscribe,
+    () => guessCurrency(navigator.language),
+    () => "USD",
+  );
+}
+
+export function RegisterForm({ className }: { className?: string }) {
   const form = useForm({
     resolver: zodResolver(SignupInput),
     defaultValues: { firstName: "", lastName: "", email: "", password: "" },
   });
 
+  const guessedCurrency = useGuessedCurrency();
+
   async function onSubmit(values: SignupInput) {
     try {
-      await authApi.signup(values);
+      await authApi.signup({
+        ...values,
+        baseCurrency: values.baseCurrency ?? guessedCurrency,
+        timezone: deviceTimeZone(),
+      });
       // A full load, not router.push: every cache sees the new session cookies.
       // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-      window.location.assign("/app/dashboard");
+      window.location.assign("/dashboard");
     } catch (error) {
       if (error instanceof ApiError && error.status === 409) {
         form.setError("email", { message: error.message }, { shouldFocus: true });
@@ -119,9 +139,33 @@ export function SignupForm({ className }: { className?: string }) {
             </Field>
           )}
         />
+        <Controller
+          name="baseCurrency"
+          control={form.control}
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid}>
+              <FieldLabel htmlFor="base-currency">Home currency</FieldLabel>
+              <CurrencyPicker
+                id="base-currency"
+                value={field.value ?? guessedCurrency}
+                onValueChange={field.onChange}
+                aria-invalid={fieldState.invalid}
+                aria-describedby="base-currency-hint"
+              />
+              {fieldState.invalid ? (
+                <FieldError errors={[fieldState.error]} />
+              ) : (
+                <FieldDescription id="base-currency-hint">
+                  Totals and budgets use it. Your time zone comes from this device; change
+                  either in Preferences.
+                </FieldDescription>
+              )}
+            </Field>
+          )}
+        />
         <Button type="submit" size="lg" className="h-10" disabled={form.formState.isSubmitting}>
           {form.formState.isSubmitting && <Spinner data-icon="inline-start" />}
-          Sign up
+          Create account
         </Button>
       </FieldGroup>
     </form>

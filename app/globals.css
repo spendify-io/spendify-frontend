@@ -8,8 +8,13 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-sans);
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-mono: var(--font-mono);
   --font-heading: var(--font-sans);
+  /* Money and counts. One token, so mono figures are a one-line switch. */
+  --font-figures: var(--font-sans);
+  --color-money-in: var(--money-in);
+  --color-attention: var(--attention);
+  --color-over: var(--over);
   --color-brand: var(--brand);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -52,79 +57,88 @@
 }
 
 /*
- * Spendify palette. Brand blue #3182CE marks the logo, focus rings and links;
- * filled buttons use the deeper #2B6CB0 so white text clears WCAG AA. Ink and
- * greys follow the Chakra scale the product originally shipped with.
+ * Spendify palette: ledger ink on clean paper. Colour carries meaning or is
+ * left out. Brand blue #3182CE marks the logo and focus rings; filled
+ * buttons use the deeper #2B6CB0 so white text clears WCAG AA. Money in is
+ * green; money out stays in ink (spending isn't an error). Amber means
+ * "needs you" (approvals, spending ahead of pace); red means over budget or
+ * destructive. Every text pairing here was checked for AA contrast.
  */
 :root {
   --brand: oklch(0.595 0.14 250.3); /* #3182CE */
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.243 0.025 264); /* #1A202C */
+  --background: oklch(0.979 0.003 264.5); /* paper #F7F8FA */
+  --foreground: oklch(0.216 0.038 257.2); /* ink #0E1A2B */
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.243 0.025 264);
+  --card-foreground: oklch(0.216 0.038 257.2);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.243 0.025 264);
+  --popover-foreground: oklch(0.216 0.038 257.2);
   --primary: oklch(0.524 0.126 252.3); /* #2B6CB0 */
   --primary-foreground: oklch(1 0 0);
-  --secondary: oklch(0.959 0.009 247.9); /* #EDF2F7 */
-  --secondary-foreground: oklch(0.243 0.025 264);
-  --muted: oklch(0.959 0.009 247.9);
-  --muted-foreground: oklch(0.447 0.034 261.3); /* #4A5568 */
-  --accent: oklch(0.971 0.017 230.9); /* #EBF8FF */
-  --accent-foreground: oklch(0.435 0.091 255.2); /* #2C5282 */
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.929 0.013 255.5); /* #E2E8F0 */
-  --input: oklch(0.869 0.019 250.6); /* #CBD5E0 */
+  --secondary: oklch(0.957 0.006 255.5); /* #EEF1F5 */
+  --secondary-foreground: oklch(0.216 0.038 257.2);
+  --muted: oklch(0.957 0.006 255.5);
+  --muted-foreground: oklch(0.51 0.032 258.4); /* #5B6779 */
+  --accent: oklch(0.952 0.016 253.9); /* #E8F0FA */
+  --accent-foreground: oklch(0.426 0.115 256.3); /* #1E4E8C */
+  --destructive: oklch(0.54 0.176 28.6); /* #C0362C */
+  --border: oklch(0.927 0.009 258.3); /* line #E3E7ED */
+  --input: oklch(0.889 0.013 255.5); /* #D5DBE3 */
   --ring: oklch(0.595 0.14 250.3);
-  --chart-1: oklch(0.595 0.14 250.3);
-  --chart-2: oklch(0.739 0.115 242.1);
-  --chart-3: oklch(0.435 0.091 255.2);
-  --chart-4: oklch(0.569 0.181 294.1);
-  --chart-5: oklch(0.896 0.048 232.9);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.983 0.004 236.5); /* #F7FAFC */
-  --sidebar-foreground: oklch(0.243 0.025 264);
+  --money-in: oklch(0.514 0.108 163.1); /* #0A7A55 */
+  --attention: oklch(0.555 0.146 49); /* #B45309 */
+  --over: oklch(0.54 0.176 28.6); /* #C0362C */
+  --chart-1: oklch(0.524 0.126 252.3); /* money out */
+  --chart-2: oklch(0.514 0.108 163.1); /* money in */
+  --chart-3: oklch(0.555 0.146 49);
+  --chart-4: oklch(0.617 0.032 259.6); /* #7A8699 */
+  --chart-5: oklch(0.8 0.07 252.7); /* #9EC1EA */
+  --radius: 0.5rem;
+  --sidebar: oklch(0.979 0.003 264.5);
+  --sidebar-foreground: oklch(0.216 0.038 257.2);
   --sidebar-primary: oklch(0.524 0.126 252.3);
   --sidebar-primary-foreground: oklch(1 0 0);
-  --sidebar-accent: oklch(0.959 0.009 247.9);
-  --sidebar-accent-foreground: oklch(0.243 0.025 264);
-  --sidebar-border: oklch(0.929 0.013 255.5);
+  --sidebar-accent: oklch(0.944 0.008 253.9); /* #E9EDF2 */
+  --sidebar-accent-foreground: oklch(0.216 0.038 257.2);
+  --sidebar-border: oklch(0.927 0.009 258.3);
   --sidebar-ring: oklch(0.595 0.14 250.3);
 }
 
 .dark {
   --brand: oklch(0.821 0.083 237.2); /* #90CDF4 */
-  --background: oklch(0.243 0.025 264); /* #1A202C */
-  --foreground: oklch(0.983 0.004 236.5); /* #F7FAFC */
-  --card: oklch(0.285 0.028 264); /* #232A38 */
-  --card-foreground: oklch(0.983 0.004 236.5);
-  --popover: oklch(0.285 0.028 264);
-  --popover-foreground: oklch(0.983 0.004 236.5);
-  --primary: oklch(0.821 0.083 237.2); /* #90CDF4 */
-  --primary-foreground: oklch(0.243 0.025 264);
-  --secondary: oklch(0.335 0.033 260.9); /* #2D3748 */
-  --secondary-foreground: oklch(0.983 0.004 236.5);
-  --muted: oklch(0.335 0.033 260.9);
-  --muted-foreground: oklch(0.746 0.03 254.7); /* #A0AEC0 */
-  --accent: oklch(0.335 0.033 260.9);
-  --accent-foreground: oklch(0.896 0.048 232.9); /* #BEE3F8 */
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.821 0.083 237.2);
-  --chart-1: oklch(0.821 0.083 237.2);
-  --chart-2: oklch(0.739 0.115 242.1);
-  --chart-3: oklch(0.595 0.14 250.3);
-  --chart-4: oklch(0.7 0.15 294);
-  --chart-5: oklch(0.896 0.048 232.9);
-  --sidebar: oklch(0.216 0.02 275.8); /* #171923 */
-  --sidebar-foreground: oklch(0.983 0.004 236.5);
-  --sidebar-primary: oklch(0.821 0.083 237.2);
-  --sidebar-primary-foreground: oklch(0.243 0.025 264);
-  --sidebar-accent: oklch(0.335 0.033 260.9);
-  --sidebar-accent-foreground: oklch(0.983 0.004 236.5);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.821 0.083 237.2);
+  --background: oklch(0.186 0.029 259.8); /* #0B1320 */
+  --foreground: oklch(0.941 0.011 256.7); /* #E7ECF3 */
+  --card: oklch(0.221 0.035 259.5); /* #111B2B */
+  --card-foreground: oklch(0.941 0.011 256.7);
+  --popover: oklch(0.221 0.035 259.5);
+  --popover-foreground: oklch(0.941 0.011 256.7);
+  --primary: oklch(0.749 0.098 251.5); /* #7FB2EA */
+  --primary-foreground: oklch(0.186 0.029 259.8);
+  --secondary: oklch(0.267 0.038 258.3); /* #1A2638 */
+  --secondary-foreground: oklch(0.941 0.011 256.7);
+  --muted: oklch(0.267 0.038 258.3);
+  --muted-foreground: oklch(0.705 0.033 257.3); /* #93A1B5 */
+  --accent: oklch(0.271 0.05 257.1); /* #16273F */
+  --accent-foreground: oklch(0.831 0.066 252.1); /* #A9CBF2 */
+  --destructive: oklch(0.697 0.159 26.5); /* #F07167 */
+  --border: oklch(0.287 0.037 258.3); /* #1F2B3D */
+  --input: oklch(0.34 0.046 260.9); /* #2A3850 */
+  --ring: oklch(0.749 0.098 251.5);
+  --money-in: oklch(0.749 0.128 165.5); /* #4CC79A */
+  --attention: oklch(0.772 0.138 65.6); /* #F0A14A */
+  --over: oklch(0.697 0.159 26.5); /* #F07167 */
+  --chart-1: oklch(0.749 0.098 251.5);
+  --chart-2: oklch(0.749 0.128 165.5);
+  --chart-3: oklch(0.772 0.138 65.6);
+  --chart-4: oklch(0.656 0.037 257.9); /* #8392A8 */
+  --chart-5: oklch(0.47 0.103 254.7); /* #2F5C93 */
+  --sidebar: oklch(0.172 0.026 259.1); /* #09101B */
+  --sidebar-foreground: oklch(0.941 0.011 256.7);
+  --sidebar-primary: oklch(0.749 0.098 251.5);
+  --sidebar-primary-foreground: oklch(0.186 0.029 259.8);
+  --sidebar-accent: oklch(0.271 0.05 257.1);
+  --sidebar-accent-foreground: oklch(0.941 0.011 256.7);
+  --sidebar-border: oklch(0.287 0.037 258.3);
+  --sidebar-ring: oklch(0.749 0.098 251.5);
 }
 
 @layer base {
@@ -144,6 +158,7 @@
 
 /* Money and counts line up in columns. */
 @utility tabular {
+  font-family: var(--font-figures);
   font-variant-numeric: tabular-nums;
 }
 

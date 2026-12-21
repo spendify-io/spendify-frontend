@@ -1,4 +1,4 @@
-import { Construction } from "lucide-react";
+import { Construction, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 import {
@@ -10,29 +10,33 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty";
 
-/** The shared page for sections that are still being built. */
+/** A page whose feature isn't built yet: what it will do, and somewhere useful to go. */
 export function UnderConstruction({
-  title = "Construction",
+  title = "This page is on its way",
+  description = "It isn't ready yet. Check back soon.",
+  icon: Icon = Construction,
   backHref = "/",
-  backLabel = "Return to home",
+  backLabel = "Go to the home page",
 }: {
   title?: string;
+  description?: string;
+  icon?: LucideIcon;
   backHref?: string;
   backLabel?: string;
 }) {
   return (
-    <Empty className="mx-auto my-16 max-w-xl">
+    <Empty className="mx-auto my-10 max-w-2xl border border-dashed bg-card/50 py-16">
       <EmptyHeader>
         <EmptyMedia variant="icon">
-          <Construction />
+          <Icon />
         </EmptyMedia>
         <EmptyTitle>
-          <h1>{title}</h1>
+          <h1 className="text-lg font-semibold tracking-tight">{title}</h1>
         </EmptyTitle>
-        <EmptyDescription>The page you&apos;re looking for is in progress.</EmptyDescription>
+        <EmptyDescription>{description}</EmptyDescription>
       </EmptyHeader>
       <EmptyContent>
-        <Link href={backHref} className={buttonVariants()}>
+        <Link href={backHref} className={buttonVariants({ variant: "outline" })}>
           {backLabel}
         </Link>
       </EmptyContent>

@@ -24,7 +24,7 @@ export default function BrandAssetsPage() {
             for your ease of use.
           </p>
           <Link
-            href="/signup"
+            href="/register"
             className={cn(buttonVariants({ size: "lg" }), "mt-8 h-11 px-6 text-base")}
           >
             Get started

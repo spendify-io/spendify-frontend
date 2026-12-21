@@ -6,7 +6,7 @@ import type { MeResponse } from "@/lib/contracts/auth";
 const SessionContext = createContext<Promise<MeResponse> | null>(null);
 
 /**
- * Hands the session promise from the /app layout to client components
+ * Hands the session promise from the /dashboard layout to client components
  * without awaiting it, so the layout renders while the session streams in.
  */
 export function SessionProvider({

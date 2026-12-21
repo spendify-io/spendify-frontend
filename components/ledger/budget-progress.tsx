@@ -3,8 +3,8 @@ import type { BudgetStatus } from "@/lib/contracts/budgets";
 
 const BAR_COLORS: Record<BudgetStatus["pace"], string> = {
   ON_TRACK: "bg-primary",
-  OVER_PACE: "bg-amber-500",
-  OVER_BUDGET: "bg-destructive",
+  OVER_PACE: "bg-attention",
+  OVER_BUDGET: "bg-over",
 };
 
 /**

@@ -58,7 +58,7 @@ export function AccountMenu({
           </DropdownMenuLabel>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={() => router.push("/app/settings")}>
+        <DropdownMenuItem onClick={() => router.push("/dashboard/settings")}>
           <Settings />
           Settings
         </DropdownMenuItem>

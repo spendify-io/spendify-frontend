@@ -1,16 +1,16 @@
 import { AgentPanel } from "@/components/agent/agent-panel";
 import { AgentProvider } from "@/components/agent/agent-provider";
 import { AgentToggle } from "@/components/agent/agent-toggle";
-import { AppBreadcrumb } from "@/components/app-breadcrumb";
-import { AppSidebar } from "@/components/app-sidebar";
-import { ModeToggle } from "@/components/mode-toggle";
 import { QueryProvider } from "@/components/query-provider";
 import { SessionProvider } from "@/components/session-provider";
+import { AppBreadcrumb } from "@/components/shell/app-breadcrumb";
+import { AppSidebar } from "@/components/shell/app-sidebar";
+import { CommandMenu } from "@/components/shell/command-menu";
 import { Separator } from "@/components/ui/separator";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { getSession } from "@/lib/session";
 
-export default function ProductLayout({ children }: LayoutProps<"/app">) {
+export default function ProductLayout({ children }: LayoutProps<"/dashboard">) {
   // Not awaited: the shell renders now and session consumers stream in
   // behind their own <Suspense> boundaries.
   const sessionPromise = getSession();
@@ -26,8 +26,10 @@ export default function ProductLayout({ children }: LayoutProps<"/app">) {
                 <SidebarTrigger className="-ml-1" />
                 <Separator orientation="vertical" className="mr-1 data-vertical:h-4 data-vertical:self-center" />
                 <AppBreadcrumb />
-                <AgentToggle className="ml-auto" />
-                <ModeToggle />
+                <div className="ml-auto flex items-center gap-2">
+                  <CommandMenu />
+                  <AgentToggle />
+                </div>
               </header>
               <div className="flex flex-1">
                 <div className="min-w-0 flex-1 p-4 sm:p-6 lg:p-10">{children}</div>

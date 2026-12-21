@@ -3,6 +3,7 @@
 // The frontend copies this folder with `npm run contracts:sync`, so it may
 // import only from 'zod'.
 import { z } from 'zod';
+import { TimeZone, WorkspaceCurrency } from './primitives';
 
 // ── session constants ─────────────────────────────────────────
 
@@ -57,6 +58,10 @@ export const SignupInput = z.object({
     .trim()
     .min(1, { error: 'Enter your last name' })
     .max(100),
+  /** The personal workspace's currency; USD when left out. */
+  baseCurrency: WorkspaceCurrency.optional(),
+  /** The personal workspace's time zone; UTC when left out. */
+  timezone: TimeZone.optional(),
 });
 export type SignupInput = z.infer<typeof SignupInput>;
 

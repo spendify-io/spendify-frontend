@@ -23,7 +23,7 @@ async function fetchMe(): Promise<MeResponse | null> {
 }
 
 /**
- * The signed-in user and their workspaces, for pages under /app. Sends the
+ * The signed-in user and their workspaces, for pages under /dashboard. Sends the
  * visitor to /login when there is no valid session. proxy.ts has already
  * checked the token by the time this runs, so the redirect is a backstop.
  */
