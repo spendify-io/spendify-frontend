@@ -14,7 +14,7 @@ import {
   X,
 } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useAgentSelection } from "@/components/agent/agent-provider";
 import { Button } from "@/components/ui/button";
 import {
@@ -26,6 +26,7 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty";
 import { Input } from "@/components/ui/input";
+import { Kbd } from "@/components/ui/kbd";
 import {
   InputGroup,
   InputGroupAddon,
@@ -50,6 +51,8 @@ import {
 import { transactionsApi, type TransactionQuery } from "@/lib/api/ledger";
 import type { Category } from "@/lib/contracts/categories";
 import type { Transaction, TxnType } from "@/lib/contracts/transactions";
+import { parseFilterPhrase, phraseHasFilters, type PhraseFilters } from "@/lib/filter-phrase";
+import { formatDayRange, todayIso } from "@/lib/format";
 import { errorMessage } from "@/lib/form-errors";
 import { CategoryBadge } from "./category-badge";
 import { CategorySelect } from "./category-select";
@@ -57,6 +60,22 @@ import { TransactionSheet } from "./transaction-sheet";
 import { TransactionsTable } from "./transactions-table";
 
 const PAGE_SIZE = 25;
+
+const PHRASE_TYPES: Record<NonNullable<PhraseFilters["type"]>, string> = {
+  EXPENSE: "expenses",
+  INCOME: "income",
+  TRANSFER: "transfers",
+};
+
+/** "expenses in Groceries, last month (Nov 1 – Nov 30), matching “uber”" */
+function describePhrase(phrase: PhraseFilters): string {
+  const parts: string[] = [];
+  if (phrase.type) parts.push(PHRASE_TYPES[phrase.type]);
+  if (phrase.categoryName) parts.push(phrase.categoryId === "none" ? "no category" : phrase.categoryName);
+  if (phrase.from && phrase.to) parts.push(`${phrase.dateLabel} (${formatDayRange(phrase.from, phrase.to)})`);
+  if (phrase.search) parts.push(`text “${phrase.search}”`);
+  return parts.join(", ");
+}
 const ALL = "ALL";
 
 const TYPE_FILTERS = [
@@ -121,7 +140,7 @@ export function TransactionsLedger() {
   };
   const transactions = useTransactions(query);
   const categories = useCategories(true);
-  const allCategories = categories.data ?? [];
+  const allCategories = useMemo(() => categories.data ?? [], [categories.data]);
   const liveCategories = allCategories.filter((c) => !c.archivedAt);
 
   /** Any filter change starts again from page 1 with nothing selected. */
@@ -131,6 +150,22 @@ export function TransactionsLedger() {
     setRowSelection({});
   }
   const filtered = JSON.stringify(filters) !== JSON.stringify(NO_FILTERS);
+
+  // "groceries last month" + Enter fills in the filters below.
+  const phrase = useMemo(
+    () => (filters.search.trim() ? parseFilterPhrase(filters.search, allCategories, todayIso()) : null),
+    [filters.search, allCategories],
+  );
+  const phraseReady = phrase !== null && phraseHasFilters(phrase);
+  function applyPhrase() {
+    if (!phrase || !phraseReady) return;
+    updateFilters({
+      search: phrase.search,
+      ...(phrase.type && { type: phrase.type }),
+      ...(phrase.categoryId && { category: phrase.categoryId }),
+      ...(phrase.from && { from: phrase.from, to: phrase.to ?? "" }),
+    });
+  }
 
   const onPaginationChange = useCallback(
     (updater: Updater<PaginationState>) => {
@@ -264,15 +299,22 @@ export function TransactionsLedger() {
         role="search"
         aria-label="Filter transactions"
       >
-        <InputGroup className="w-full sm:w-64">
+        <InputGroup className="w-full sm:w-72">
           <InputGroupAddon>
             <Search />
           </InputGroupAddon>
           <InputGroupInput
             aria-label="Search transactions"
-            placeholder="Search transactions"
+            aria-describedby="phrase-hint"
+            placeholder="Search, or try “groceries last month”"
             value={filters.search}
             onChange={(event) => updateFilters({ search: event.target.value })}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" && phraseReady) {
+                event.preventDefault();
+                applyPhrase();
+              }
+            }}
           />
         </InputGroup>
         <Select
@@ -326,6 +368,15 @@ export function TransactionsLedger() {
           </Button>
         )}
       </div>
+      <p id="phrase-hint" aria-live="polite" className={phraseReady ? "-mt-3 text-sm text-muted-foreground" : "sr-only"}>
+        {phraseReady && phrase ? (
+          <>
+            Press <Kbd>Enter</Kbd> to filter by {describePhrase(phrase)}.
+          </>
+        ) : (
+          "Type words to search, or a phrase like “groceries last month” and press Enter to filter."
+        )}
+      </p>
 
       {selectedIds.length > 0 && (
         <div

@@ -57,3 +57,56 @@ export const SpendingSummary = z.object({
   moreGroups: z.number().int(),
 });
 export type SpendingSummary = z.infer<typeof SpendingSummary>;
+
+// ── cash flow ─────────────────────────────────────────────────
+
+/**
+ * mtd: this month so far, by day. 30d and 90d: the last 30 or 90 days, by
+ * day. 12m: this month and the 11 before it, by month. "Today" is the
+ * workspace's.
+ */
+export const CashFlowRange = z.enum(['mtd', '30d', '90d', '12m']);
+export type CashFlowRange = z.infer<typeof CashFlowRange>;
+
+export const CashFlowQuery = z.object({
+  range: CashFlowRange.default('mtd'),
+});
+export type CashFlowQuery = z.infer<typeof CashFlowQuery>;
+
+export const CashFlowPoint = z.object({
+  /** First day of the day or month the point covers. */
+  date: IsoDate,
+  income: z.string(),
+  expense: z.string(),
+});
+export type CashFlowPoint = z.infer<typeof CashFlowPoint>;
+
+export const CashFlowTotals = z.object({
+  from: IsoDate,
+  to: IsoDate,
+  income: z.string(),
+  expense: z.string(),
+  /** Income minus expense; negative when more went out. */
+  net: z.string(),
+  count: z.number().int(),
+});
+export type CashFlowTotals = z.infer<typeof CashFlowTotals>;
+
+/**
+ * GET /api/analytics/cash-flow. Posted income and expenses in the workspace
+ * currency (transfers left out), with every day or month present.
+ */
+export const CashFlow = z.object({
+  range: CashFlowRange,
+  interval: z.enum(['day', 'month']),
+  currency: z.string(),
+  points: z.array(CashFlowPoint),
+  totals: CashFlowTotals,
+  /** The same span one period earlier, for comparison. */
+  previous: CashFlowTotals,
+  /** Transactions in the range in other currencies, not counted above. */
+  otherCurrencies: z.array(
+    z.object({ currency: z.string(), count: z.number().int() }),
+  ),
+});
+export type CashFlow = z.infer<typeof CashFlow>;

@@ -42,7 +42,7 @@ export function useBudgets() {
   return useQuery({ queryKey: ledgerKeys.budgets, queryFn: budgetsApi.list });
 }
 
-/** Refetches what a ledger write can change: transactions and budgets. */
+/** Refetches what a ledger write can change: transactions, budgets and reports. */
 export function useRefreshLedger() {
   const client = useQueryClient();
   return useCallback(
@@ -50,6 +50,7 @@ export function useRefreshLedger() {
       Promise.all([
         client.invalidateQueries({ queryKey: ["transactions"] }),
         client.invalidateQueries({ queryKey: ["budgets"] }),
+        client.invalidateQueries({ queryKey: ["analytics"] }),
       ]),
     [client],
   );

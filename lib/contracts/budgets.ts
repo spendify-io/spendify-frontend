@@ -137,6 +137,10 @@ export const BudgetStatus = z.object({
   expectedSpend: z.string(),
   percentUsed: z.number(),
   percentElapsed: z.number(),
+  /** Where spending ends up by periodEnd if it carries on at today's daily rate, to the cent. */
+  projectedSpend: z.string(),
+  /** Days of the period after asOf. */
+  daysLeft: z.number().int(),
   pace: BudgetPace,
   /** Spending has reached alertAtPct of the limit. */
   alert: z.boolean(),

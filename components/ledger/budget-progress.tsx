@@ -1,4 +1,8 @@
+"use client";
+
 import { cn } from "cn";
+import { m, useReducedMotion } from "motion/react";
+import { springs } from "@/components/motion/springs";
 import type { BudgetStatus } from "@/lib/contracts/budgets";
 
 const BAR_COLORS: Record<BudgetStatus["pace"], string> = {
@@ -14,6 +18,7 @@ const BAR_COLORS: Record<BudgetStatus["pace"], string> = {
 export function BudgetProgress({ budget, className }: { budget: BudgetStatus; className?: string }) {
   const used = Math.min(budget.percentUsed, 100);
   const paceMark = budget.state === "ACTIVE" ? Math.min(budget.percentElapsed, 100) : null;
+  const reduce = useReducedMotion();
   return (
     <div
       role="meter"
@@ -24,9 +29,12 @@ export function BudgetProgress({ budget, className }: { budget: BudgetStatus; cl
       aria-valuetext={`${budget.percentUsed}% of the limit spent`}
       className={cn("relative h-2.5 w-full rounded-full bg-muted", className)}
     >
-      <div
-        className={cn("h-full rounded-full transition-[width] duration-500", BAR_COLORS[budget.pace])}
-        style={{ width: `${used}%` }}
+      {/* Grows to a new figure when spending changes; arrives drawn. */}
+      <m.div
+        className={cn("h-full rounded-full transition-colors", BAR_COLORS[budget.pace])}
+        initial={false}
+        animate={{ width: `${used}%` }}
+        transition={reduce ? { duration: 0 } : springs.gentle}
       />
       {paceMark !== null && paceMark > 0 && paceMark < 100 && (
         <span

@@ -1,7 +1,8 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { EllipsisVertical, Pencil, PiggyBank, Plus, Trash2 } from "lucide-react";
+import { cn } from "cn";
+import { EllipsisVertical, Pencil, PiggyBank, Plus, Trash2, TrendingUp } from "lucide-react";
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -197,6 +198,7 @@ function BudgetCard({
           </span>
           <BudgetState budget={budget} />
         </div>
+        <BurnRate budget={budget} />
         <p className="text-xs text-muted-foreground">
           {budget.state === "UPCOMING"
             ? `Starts ${formatDay(budget.startsOn)}`
@@ -206,6 +208,25 @@ function BudgetCard({
         </p>
       </CardContent>
     </Card>
+  );
+}
+
+/**
+ * Where this period ends up if spending carries on at today's daily rate.
+ * Amber once that lands past the limit, before it actually gets there; once
+ * over, the red line above already says so.
+ */
+function BurnRate({ budget }: { budget: BudgetStatus }) {
+  if (budget.state !== "ACTIVE" || budget.daysLeft === 0 || Number(budget.spent) === 0) return null;
+  const overshoot = budget.pace !== "OVER_BUDGET" && Number(budget.projectedSpend) > Number(budget.amount);
+  const projected = formatMoney(budget.projectedSpend, budget.currency);
+  const end = formatDay(budget.periodEnd);
+  return (
+    <p className={cn("text-sm", overshoot ? "text-attention" : "text-muted-foreground")}>
+      {overshoot && <TrendingUp aria-hidden className="mr-1.5 inline size-4 align-[-3px]" />}
+      At this pace, {projected} by {end}
+      {overshoot ? `, past the ${formatMoney(budget.amount, budget.currency)} limit` : ""}.
+    </p>
   );
 }
 

@@ -126,8 +126,8 @@
   --money-in: oklch(0.749 0.128 165.5); /* #4CC79A */
   --attention: oklch(0.772 0.138 65.6); /* #F0A14A */
   --over: oklch(0.697 0.159 26.5); /* #F07167 */
-  --chart-1: oklch(0.749 0.098 251.5);
-  --chart-2: oklch(0.749 0.128 165.5);
+  --chart-1: oklch(0.69 0.12 252); /* #619FE3 money out, validated on #111B2B */
+  --chart-2: oklch(0.69 0.125 163); /* #40B385 money in */
   --chart-3: oklch(0.772 0.138 65.6);
   --chart-4: oklch(0.656 0.037 257.9); /* #8392A8 */
   --chart-5: oklch(0.47 0.103 254.7); /* #2F5C93 */

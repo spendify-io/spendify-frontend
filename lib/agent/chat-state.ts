@@ -86,6 +86,26 @@ function applyEvent(state: ChatState, event: SpendifyEvent): ChatState {
   switch (event.type) {
     case "run.started":
       return { ...state, error: null };
+    case "reasoning.delta": {
+      const id = `reasoning-${event.messageId}`;
+      const index = state.items.findIndex(
+        (item) => item.kind === "reasoning" && item.id === id,
+      );
+      if (index === -1) {
+        return {
+          ...state,
+          items: [...state.items, { kind: "reasoning", id, text: event.text }],
+        };
+      }
+      return {
+        ...state,
+        items: state.items.map((item, i) =>
+          i === index && item.kind === "reasoning"
+            ? { ...item, text: item.text + event.text }
+            : item,
+        ),
+      };
+    }
     case "message.delta": {
       const index = state.items.findIndex(
         (item) => item.kind === "assistant" && item.id === event.messageId,

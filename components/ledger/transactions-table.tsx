@@ -32,24 +32,13 @@ import {
 } from "@/components/ui/table";
 import type { Category } from "@/lib/contracts/categories";
 import type { Transaction } from "@/lib/contracts/transactions";
-import { formatDay, formatMoney } from "@/lib/format";
+import { formatDay } from "@/lib/format";
+import { SignedAmount } from "./signed-amount";
 import { CategorySelect } from "./category-select";
 import { categoriesFor } from "./transaction-sheet";
 
 const features = tableFeatures({ rowSelectionFeature, rowPaginationFeature });
 const helper = createColumnHelper<typeof features, Transaction>();
-
-/** Signed amount: money out as "−$42.50", money in as "+$900.00". */
-export function SignedAmount({ transaction }: { transaction: Transaction }) {
-  const amount = formatMoney(transaction.amount, transaction.currency);
-  if (transaction.type === "EXPENSE") return <span>−{amount}</span>;
-  if (transaction.type === "INCOME") {
-    return (
-      <span className="text-money-in">+{amount}</span>
-    );
-  }
-  return <span className="text-muted-foreground">{amount}</span>;
-}
 
 interface TransactionsTableProps {
   data: Transaction[];

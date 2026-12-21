@@ -221,6 +221,8 @@ export type ResumeInput = z.infer<typeof ResumeInput>;
 export const TranscriptItem = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('user'), id: z.string(), text: z.string() }),
   z.object({ kind: z.literal('assistant'), id: z.string(), text: z.string() }),
+  /** A summary of the model's reasoning before a turn, written by the API. */
+  z.object({ kind: z.literal('reasoning'), id: z.string(), text: z.string() }),
   z.object({
     kind: z.literal('tool'),
     toolCallId: z.string(),
@@ -252,6 +254,12 @@ export const SpendifyEvent = z.discriminatedUnion('type', [
   z.object({ type: z.literal('run.started'), threadId: Id }),
   z.object({
     type: z.literal('message.delta'),
+    messageId: z.string(),
+    text: z.string(),
+  }),
+  /** More of the reasoning summary for the turn `messageId`. */
+  z.object({
+    type: z.literal('reasoning.delta'),
     messageId: z.string(),
     text: z.string(),
   }),
