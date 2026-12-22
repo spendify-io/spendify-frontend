@@ -16,12 +16,14 @@ import {
   SidebarGroupContent,
   SidebarHeader,
   SidebarMenu,
+  SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarMenuSkeleton,
   SidebarRail,
   useSidebar,
 } from "@/components/ui/sidebar";
+import { useApprovalInbox } from "@/hooks/use-agent-chat";
 import { appNav, isActivePath, settingsNav, type AppNavLink } from "@/lib/site";
 import { displayName } from "@/lib/user";
 import { WorkspaceSwitcher } from "./workspace-switcher";
@@ -34,10 +36,13 @@ function NavItem({
   item,
   active,
   onNavigate,
+  count,
 }: {
   item: AppNavLink;
   active: boolean;
   onNavigate: () => void;
+  /** Shown beside the title when above zero, e.g. actions waiting in the inbox. */
+  count?: number;
 }) {
   return (
     <SidebarMenuItem>
@@ -56,6 +61,12 @@ function NavItem({
         <item.icon />
         <span>{item.title}</span>
       </SidebarMenuButton>
+      {count ? (
+        <SidebarMenuBadge>
+          {count}
+          <span className="sr-only"> waiting</span>
+        </SidebarMenuBadge>
+      ) : null}
     </SidebarMenuItem>
   );
 }
@@ -87,6 +98,7 @@ const settings = settingsNav[0];
 export function AppSidebar() {
   const pathname = usePathname();
   const { isMobile, setOpenMobile } = useSidebar();
+  const inbox = useApprovalInbox();
   const closeOnMobile = () => {
     if (isMobile) setOpenMobile(false);
   };
@@ -114,6 +126,7 @@ export function AppSidebar() {
                     item={item}
                     active={isActivePath(pathname, item.href)}
                     onNavigate={closeOnMobile}
+                    count={item.href === "/dashboard/inbox" ? inbox.data?.total : undefined}
                   />
                 ))}
               </SidebarMenu>

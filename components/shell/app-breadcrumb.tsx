@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/breadcrumb";
 
 const labels: Record<string, string> = {
+  inbox: "Inbox",
   transactions: "Transactions",
   documents: "Documents",
   reports: "Reports",

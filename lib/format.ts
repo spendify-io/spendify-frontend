@@ -120,3 +120,14 @@ export function formatCompactMoney(value: number, currency: string): string {
     maximumFractionDigits: 1,
   }).format(value);
 }
+
+const relativeTime = new Intl.RelativeTimeFormat(undefined, { numeric: "auto" });
+
+/** How long ago, read from the clock: call it only on the client. */
+export function formatAgo(iso: string): string {
+  const minutes = Math.round((Date.parse(iso) - Date.now()) / 60_000);
+  if (minutes > -60) return relativeTime.format(minutes, "minute");
+  const hours = Math.round(minutes / 60);
+  if (hours > -24) return relativeTime.format(hours, "hour");
+  return relativeTime.format(Math.round(hours / 24), "day");
+}

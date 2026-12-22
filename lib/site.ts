@@ -5,6 +5,7 @@ import {
   FileText,
   FileUp,
   House,
+  Inbox,
   PiggyBank,
   Settings,
   SlidersHorizontal,
@@ -51,6 +52,7 @@ export type AppNavLink = NavLink & { icon: LucideIcon };
 /** The product sidebar. Overview matches only itself; the rest match subpaths. */
 export const appNav: AppNavLink[] = [
   { title: "Overview", href: "/dashboard", icon: House },
+  { title: "Inbox", href: "/dashboard/inbox", icon: Inbox },
   { title: "Transactions", href: "/dashboard/transactions", icon: ArrowLeftRight },
   { title: "Documents", href: "/dashboard/documents", icon: FileUp },
   { title: "Budgets", href: "/dashboard/budgets", icon: PiggyBank },
