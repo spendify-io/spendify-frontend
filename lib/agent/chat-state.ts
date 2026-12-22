@@ -20,13 +20,18 @@ export interface ChatState {
   thread: AgentThread | null;
   items: TranscriptItem[];
   approvals: Approval[];
-  /** loading: fetching a saved chat. streaming: a run is in progress. */
+  /** loading: fetching a saved chat. streaming: a run is queued or in progress. */
   phase: "idle" | "loading" | "streaming";
   error: ChatError | null;
   /** The assistant message receiving deltas, until it completes. */
   draftId: string | null;
   /** For a document review: the document, as last fetched. */
   document: IngestionJob | null;
+  /**
+   * Where to follow the thread's events from: set when a chat is opened or
+   * created, so the subscription restarts only then.
+   */
+  follow: { threadId: string; after: string } | null;
 }
 
 export const emptyChat: ChatState = {
@@ -37,6 +42,7 @@ export const emptyChat: ChatState = {
   error: null,
   draftId: null,
   document: null,
+  follow: null,
 };
 
 export type ChatAction =
@@ -49,9 +55,8 @@ export type ChatAction =
   | { type: "unsend"; id: string }
   | { type: "start" }
   | { type: "event"; event: SpendifyEvent }
-  | { type: "failed"; error: ChatError }
-  | { type: "stopped" }
-  | { type: "settled" };
+  /** `idle`: what failed was starting a run, so none is in progress. */
+  | { type: "failed"; error: ChatError; idle?: boolean };
 
 const CANCELLED: ToolOutcome = { status: "cancelled" };
 
@@ -90,7 +95,29 @@ function cancelRunning(state: ChatState): TranscriptItem[] {
 function applyEvent(state: ChatState, event: SpendifyEvent): ChatState {
   switch (event.type) {
     case "run.started":
-      return { ...state, error: null };
+      return {
+        ...state,
+        phase: "streaming",
+        error: null,
+        thread: state.thread && { ...state.thread, status: "RUNNING" },
+      };
+    case "user.message": {
+      // The tab that sent it shows it already, under its clientId.
+      if (state.items.some((item) => item.kind === "user" && item.id === event.id)) {
+        return state;
+      }
+      const sent = state.items.findIndex(
+        (item) => item.kind === "user" && item.id === event.clientId,
+      );
+      const item: TranscriptItem = { kind: "user", id: event.id, text: event.text };
+      return {
+        ...state,
+        items:
+          event.clientId && sent !== -1
+            ? state.items.map((existing, i) => (i === sent ? item : existing))
+            : [...state.items, item],
+      };
+    }
     case "reasoning.delta": {
       const id = `reasoning-${event.messageId}`;
       const index = state.items.findIndex(
@@ -216,6 +243,7 @@ function applyEvent(state: ChatState, event: SpendifyEvent): ChatState {
       const status = event.status === "waiting" ? waitingFor : ("IDLE" as const);
       return {
         ...state,
+        phase: "idle",
         items: event.status === "cancelled" ? cancelRunning(state) : state.items,
         thread: state.thread && { ...state.thread, status },
         draftId: null,
@@ -224,6 +252,7 @@ function applyEvent(state: ChatState, event: SpendifyEvent): ChatState {
     case "error":
       return {
         ...state,
+        phase: "idle",
         error: {
           code: event.code,
           message: event.message,
@@ -242,15 +271,23 @@ export function chatReducer(state: ChatState, action: ChatAction): ChatState {
     case "loading":
       return { ...emptyChat, phase: "loading" };
     case "loaded":
+      // A run in progress: the transcript is from before it, and its events
+      // from `cursor` on rebuild the rest.
       return {
         ...emptyChat,
+        phase: action.detail.run ? "streaming" : "idle",
         thread: action.detail.thread,
         items: action.detail.items,
         approvals: action.detail.approvals,
         document: action.detail.document,
+        follow: { threadId: action.detail.thread.id, after: action.detail.cursor },
       };
     case "thread":
-      return { ...state, thread: action.thread };
+      return {
+        ...state,
+        thread: action.thread,
+        follow: { threadId: action.thread.id, after: "0" },
+      };
     case "document":
       return state.document?.id === action.document.id
         ? { ...state, document: action.document }
@@ -273,11 +310,12 @@ export function chatReducer(state: ChatState, action: ChatAction): ChatState {
     case "event":
       return applyEvent(state, action.event);
     case "failed":
-      return { ...state, error: action.error, draftId: null };
-    case "stopped":
-      return { ...state, items: cancelRunning(state), draftId: null };
-    case "settled":
-      return { ...state, phase: "idle", draftId: null };
+      return {
+        ...state,
+        error: action.error,
+        draftId: null,
+        phase: action.idle ? "idle" : state.phase,
+      };
   }
 }
 

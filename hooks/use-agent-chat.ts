@@ -16,6 +16,7 @@ import {
   type ChatState,
 } from "@/lib/agent/chat-state";
 import { writeStored } from "@/lib/agent/stored-value";
+import { followThread, type ThreadEvent } from "@/lib/agent/stream";
 import { signedMoney, transactionName } from "@/lib/agent/tool-labels";
 import { agentApi } from "@/lib/api/agent";
 import { ApiError } from "@/lib/api/client";
@@ -37,6 +38,7 @@ export const THREAD_KEY = "spendify.agent.thread";
 
 export const agentKeys = {
   threads: ["agent-threads"] as const,
+  approvals: ["agent-approvals"] as const,
 };
 
 export function useAgentThreads(enabled: boolean) {
@@ -44,6 +46,15 @@ export function useAgentThreads(enabled: boolean) {
     queryKey: agentKeys.threads,
     queryFn: agentApi.list,
     enabled,
+  });
+}
+
+/** Actions waiting for a decision across the user's chats. */
+export function useApprovalInbox() {
+  return useQuery({
+    queryKey: agentKeys.approvals,
+    queryFn: agentApi.approvals,
+    refetchInterval: 30_000,
   });
 }
 
@@ -148,14 +159,6 @@ function chatError(error: unknown): ChatError {
   };
 }
 
-const CUT_OFF: ChatError = {
-  code: "cut_off",
-  message: "The answer stopped early.",
-  retryable: false,
-};
-
-type Opener = (signal: AbortSignal) => AsyncGenerator<SpendifyEvent>;
-
 export interface AgentChat {
   state: ChatState;
   /** Sends a message; resolves false when the server didn't take it. */
@@ -171,19 +174,26 @@ export interface AgentChat {
   retryDocument: () => Promise<void>;
 }
 
-/** How often a review checks whether its document has been read. */
+/** How often a review checks how far its document has been read. */
 const READ_POLL_MS = 1500;
+/**
+ * The server starts a review once its document is read. If the chat still
+ * waits this long after that, the panel starts it itself.
+ */
+const REVIEW_START_GRACE_MS = 5000;
 
 /**
- * One chat with the finance assistant: its transcript, folded from the
- * run's server-sent events, and the actions that start runs.
+ * One chat with the finance assistant. Runs happen on the server: this
+ * queues them, and folds the thread's events into the transcript as they
+ * arrive, in every tab that has the chat open. Closing the tab doesn't stop
+ * a run; Stop does.
  */
 export function useAgentChat(): AgentChat {
   const [state, dispatch] = useReducer(chatReducer, emptyChat);
   const stateRef = useRef(state);
-  const controller = useRef<AbortController | null>(null);
-  const stopTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const loadToken = useRef(0);
+  /** Events up to this id had happened when the chat was opened. */
+  const seenBefore = useRef(BigInt(0));
   const queryClient = useQueryClient();
   const onToolDone = useToolEffects();
 
@@ -191,50 +201,50 @@ export function useAgentChat(): AgentChat {
     stateRef.current = state;
   });
 
-  const runStream = useCallback(
-    async (open: Opener): Promise<boolean> => {
-      const ctrl = new AbortController();
-      controller.current = ctrl;
-      dispatch({ type: "start" });
-      let started = false;
-      let ended = false;
-      try {
-        for await (const event of open(ctrl.signal)) {
-          if (event.type === "run.started") started = true;
-          if (event.type === "run.completed" || event.type === "error") ended = true;
-          dispatch({ type: "event", event });
-          if (event.type === "tool.completed") onToolDone(event);
-        }
-        if (started && !ended) dispatch({ type: "failed", error: CUT_OFF });
-      } catch (error) {
-        if (ctrl.signal.aborted) dispatch({ type: "stopped" });
-        else dispatch({ type: "failed", error: chatError(error) });
-      } finally {
-        clearTimeout(stopTimer.current);
-        if (controller.current === ctrl) controller.current = null;
-        dispatch({ type: "settled" });
-        void queryClient.invalidateQueries({ queryKey: agentKeys.threads });
-        // A review may have finished its document: show where it ended up.
-        const doc = stateRef.current.document;
-        if (doc) {
-          void ingestionApi
-            .get(doc.id)
-            .then((document) => dispatch({ type: "document", document }))
-            .catch(() => undefined);
-        }
+  /** A live event, not one replayed from before the chat was opened. */
+  const onLiveEvent = useCallback(
+    (event: SpendifyEvent) => {
+      if (event.type === "tool.completed") onToolDone(event);
+      if (event.type === "interrupt" || event.type === "approval.decided") {
+        void queryClient.invalidateQueries({ queryKey: agentKeys.approvals });
       }
-      return started;
+      if (event.type !== "run.completed" && event.type !== "error") return;
+      void queryClient.invalidateQueries({ queryKey: agentKeys.threads });
+      void queryClient.invalidateQueries({ queryKey: agentKeys.approvals });
+      // A review may have finished its document: show where it ended up.
+      const doc = stateRef.current.document;
+      if (doc) {
+        void ingestionApi
+          .get(doc.id)
+          .then((document) => dispatch({ type: "document", document }))
+          .catch(() => undefined);
+      }
     },
     [onToolDone, queryClient],
   );
 
+  // Follow the open chat's events for as long as it's open.
+  const { follow } = state;
+  useEffect(() => {
+    if (!follow) return;
+    const ctrl = new AbortController();
+    const onEvent = ({ id, event }: ThreadEvent) => {
+      dispatch({ type: "event", event });
+      if (BigInt(id) > seenBefore.current) onLiveEvent(event);
+    };
+    void followThread(follow.threadId, follow.after, onEvent, ctrl.signal, (error) =>
+      dispatch({ type: "failed", error: chatError(error), idle: true }),
+    );
+    return () => ctrl.abort();
+  }, [follow, onLiveEvent]);
+
   const openThread = useCallback(async (id: string) => {
-    if (controller.current) return;
     const token = ++loadToken.current;
     dispatch({ type: "loading" });
     try {
       const detail = await agentApi.detail(id);
       if (token !== loadToken.current) return;
+      seenBefore.current = BigInt(detail.latest);
       dispatch({ type: "loaded", detail });
       writeStored(THREAD_KEY, id);
     } catch (error) {
@@ -243,13 +253,12 @@ export function useAgentChat(): AgentChat {
       if (error instanceof ApiError && error.status === 404) {
         writeStored(THREAD_KEY, null);
       } else {
-        dispatch({ type: "failed", error: chatError(error) });
+        dispatch({ type: "failed", error: chatError(error), idle: true });
       }
     }
   }, []);
 
   const newChat = useCallback(() => {
-    if (controller.current) return;
     loadToken.current++;
     dispatch({ type: "reset" });
     writeStored(THREAD_KEY, null);
@@ -266,65 +275,82 @@ export function useAgentChat(): AgentChat {
     if (id) void openThread(id);
   }, [openThread]);
 
+  /** Queues a run; its events arrive through the subscription. */
+  const start = useCallback(async (queue: () => Promise<unknown>) => {
+    dispatch({ type: "start" });
+    try {
+      await queue();
+      return true;
+    } catch (error) {
+      dispatch({ type: "failed", error: chatError(error), idle: true });
+      return false;
+    }
+  }, []);
+
   const send = useCallback(
     async (text: string, pageContext: PageContext) => {
-      if (controller.current) return false;
-      const localId = `local-${crypto.randomUUID()}`;
-      dispatch({ type: "user", id: localId, text });
+      if (stateRef.current.phase !== "idle") return false;
+      // Shown at once under this id; the run's user.message takes it over.
+      const clientId = crypto.randomUUID();
+      dispatch({ type: "user", id: clientId, text });
 
       let threadId = stateRef.current.thread?.id;
       if (!threadId) {
         try {
           const thread = await agentApi.create();
           loadToken.current++;
+          seenBefore.current = BigInt(0);
           dispatch({ type: "thread", thread });
           writeStored(THREAD_KEY, thread.id);
           threadId = thread.id;
         } catch (error) {
-          dispatch({ type: "unsend", id: localId });
-          dispatch({ type: "failed", error: chatError(error) });
+          dispatch({ type: "unsend", id: clientId });
+          dispatch({ type: "failed", error: chatError(error), idle: true });
           return false;
         }
       }
       const id = threadId;
-      const started = await runStream((signal) =>
-        agentApi.run(id, { message: text, pageContext }, signal),
+      const queued = await start(() =>
+        agentApi.run(id, { message: text, pageContext, clientId }),
       );
-      if (!started) dispatch({ type: "unsend", id: localId });
-      return started;
+      if (!queued) dispatch({ type: "unsend", id: clientId });
+      return queued;
     },
-    [runStream],
+    [start],
   );
 
   const decide = useCallback(
     async (decisions: { approvalId: string; decision: ApprovalDecision }[]) => {
       const id = stateRef.current.thread?.id;
-      if (!id || controller.current) return;
-      await runStream((signal) => agentApi.resume(id, { decisions }, signal));
+      if (!id || stateRef.current.phase !== "idle") return;
+      if (await start(() => agentApi.resume(id, { decisions }))) {
+        void queryClient.invalidateQueries({ queryKey: agentKeys.approvals });
+      }
     },
-    [runStream],
+    [queryClient, start],
   );
 
-  // A review whose document isn't read yet: check on it, and carry on with
-  // the review once it is. At most one automatic resume per document state,
-  // so a review that keeps answering "waiting" can't loop.
+  // A review whose document isn't read yet: show how far the reading got.
+  // Once it's read the server starts the review; if that hasn't happened
+  // after a moment, start it from here (once per document).
   const { thread, document: doc, phase } = state;
   const reviewWaiting =
     thread?.graph === "ingestion_review" && thread.status === "WAITING_INGESTION" && phase === "idle";
-  const resumed = useRef<string | null>(null);
+  const nudged = useRef<string | null>(null);
   useEffect(() => {
     if (!reviewWaiting || !thread || !doc) return;
     if (doc.status === "NEEDS_REVIEW") {
       const key = `${thread.id}:${doc.id}`;
-      if (resumed.current === key) return;
-      resumed.current = key;
-      void runStream((signal) =>
-        agentApi.resume(thread.id, { ingestionJobId: doc.id }, signal),
-      );
-      return;
+      if (nudged.current === key) return;
+      const timer = setTimeout(() => {
+        nudged.current = key;
+        // 409 means it started meanwhile: its events are on their way.
+        void agentApi.resume(thread.id, { ingestionJobId: doc.id }).catch(() => undefined);
+      }, REVIEW_START_GRACE_MS);
+      return () => clearTimeout(timer);
     }
     if (doc.status !== "QUEUED" && doc.status !== "PROCESSING") return;
-    resumed.current = null;
+    nudged.current = null;
     const timer = setTimeout(() => {
       ingestionApi
         .get(doc.id)
@@ -332,7 +358,7 @@ export function useAgentChat(): AgentChat {
         .catch(() => dispatch({ type: "document", document: { ...doc } }));
     }, READ_POLL_MS);
     return () => clearTimeout(timer);
-  }, [reviewWaiting, thread, doc, runStream]);
+  }, [reviewWaiting, thread, doc]);
 
   const retryDocument = useCallback(async () => {
     const current = stateRef.current.document;
@@ -348,28 +374,20 @@ export function useAgentChat(): AgentChat {
 
   const retry = useCallback(async () => {
     const id = stateRef.current.thread?.id;
-    if (!id || controller.current) return;
-    await runStream((signal) => agentApi.retry(id, signal));
-  }, [runStream]);
+    if (!id || stateRef.current.phase !== "idle") return;
+    await start(() => agentApi.retry(id));
+  }, [start]);
 
+  /** Asks the server to stop the run; the stop arrives as the run's last event. */
   const stop = useCallback(async () => {
-    const ctrl = controller.current;
     const id = stateRef.current.thread?.id;
-    if (!ctrl) return;
-    // Ask the server to stop, so it records the stop and closes the stream
-    // itself; cut the stream here if that doesn't happen soon.
-    clearTimeout(stopTimer.current);
-    stopTimer.current = setTimeout(() => ctrl.abort(), 3000);
+    if (!id) return;
     try {
-      const { cancelled } = id ? await agentApi.cancel(id) : { cancelled: false };
-      if (!cancelled) ctrl.abort();
-    } catch {
-      ctrl.abort();
+      await agentApi.cancel(id);
+    } catch (error) {
+      dispatch({ type: "failed", error: chatError(error) });
     }
   }, []);
-
-  // Leaving the app ends any run in progress.
-  useEffect(() => () => controller.current?.abort(), []);
 
   return { state, send, decide, retry, stop, openThread, newChat, retryDocument };
 }
