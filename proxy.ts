@@ -1,6 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { SESSION_COOKIES } from "@/lib/contracts/auth";
-import { verifyAccessToken } from "@/lib/jwt";
+import { KeyUnavailableError, verifyAccessToken } from "@/lib/jwt";
 import { safeNextPath } from "@/lib/redirect";
 
 /**
@@ -13,11 +13,19 @@ import { safeNextPath } from "@/lib/redirect";
  * /login and /register: a signed-in visitor goes on to `next` or the dashboard.
  *
  * This is a fast path, not the security boundary: the API checks every
- * request itself.
+ * request itself. Without JWT_PUBLIC_KEY the key comes from the API, so a
+ * visitor with a cookie gets a 503 while the API is unreachable.
  */
 export async function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
-  const claims = await verifyAccessToken(request.cookies.get(SESSION_COOKIES.access)?.value);
+  let claims: Awaited<ReturnType<typeof verifyAccessToken>>;
+  try {
+    claims = await verifyAccessToken(request.cookies.get(SESSION_COOKIES.access)?.value);
+  } catch (error) {
+    if (!(error instanceof KeyUnavailableError)) throw error;
+    console.error(error.message, error.cause);
+    return new NextResponse("Spendify's API is unreachable. Try again shortly.", { status: 503 });
+  }
 
   if (pathname === "/login" || pathname === "/register") {
     if (!claims) return NextResponse.next();

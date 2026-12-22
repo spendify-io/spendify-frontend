@@ -54,7 +54,7 @@ export async function GET(request: NextRequest) {
       .split(";")[0];
     if (!(await verifyAccessToken(access))) {
       return new NextResponse(
-        "The API issued a session this app can't verify. Check that JWT_PUBLIC_KEY matches the API's key.",
+        "The API issued a session this app can't verify. If JWT_PUBLIC_KEY is set in .env.local, check that it matches the API's key.",
         { status: 500 },
       );
     }

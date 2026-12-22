@@ -16,18 +16,19 @@ backend README for the database and API setup.
 
 ```bash
 npm install
-cp .env.example .env.local   # then fill in JWT_PUBLIC_KEY
+cp .env.example .env.local   # optional: the defaults suit a local API
 npm run dev                  # http://localhost:3000
 ```
 
-`JWT_PUBLIC_KEY` is the API's public key (the `JWT_PUBLIC_KEY` line in the
-backend `.env`). `APP_ORIGIN` must match the API's `APP_ORIGIN`.
+`APP_ORIGIN` must match the API's `APP_ORIGIN`. The session check in
+`proxy.ts` fetches the API's public key from `/api/auth/jwks` unless
+`JWT_PUBLIC_KEY` is set.
 
 | Variable | Purpose |
 | --- | --- |
 | `API_ORIGIN` | Where the API listens. `/api/*` is rewritten there and server code calls it directly. Default `http://localhost:3333`. |
 | `APP_ORIGIN` | This app's public origin, sent as `Origin` on server-side refreshes. Default `http://localhost:3000`. |
-| `JWT_PUBLIC_KEY` | ES256 public key used by `proxy.ts` to check the access cookie. Required. |
+| `JWT_PUBLIC_KEY` | Optional. The API's ES256 public key (its `JWT_PUBLIC_KEY`, one line with literal `\n`), so `proxy.ts` checks the access cookie without fetching `/api/auth/jwks`. |
 | `NEXT_PUBLIC_MIXPANEL_PROJECT_TOKEN` | Optional. Analytics stays off without it. |
 
 ## Scripts

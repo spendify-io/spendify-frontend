@@ -22,6 +22,9 @@ export const REFRESH_COOKIE_PATH = '/api/auth';
 export const ACCESS_TOKEN_ISSUER = 'spendify-api';
 export const ACCESS_TOKEN_AUDIENCE = 'spendify-web';
 
+/** Where the API publishes the access-token public key, as a JWK Set. */
+export const JWKS_PATH = '/api/auth/jwks';
+
 // ── enums ─────────────────────────────────────────────────────
 
 export const MemberRole = z.enum(['OWNER', 'ADMIN', 'MEMBER', 'VIEWER']);
