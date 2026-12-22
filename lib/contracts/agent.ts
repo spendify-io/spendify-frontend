@@ -250,6 +250,67 @@ export type AgentThread = z.infer<typeof AgentThread>;
 export const AgentThreadList = z.object({ items: z.array(AgentThread) });
 export type AgentThreadList = z.infer<typeof AgentThreadList>;
 
+/** GET /api/agent/approvals: actions waiting in the user's chats, by chat. */
+export const ApprovalInbox = z.object({
+  items: z.array(
+    z.object({ thread: AgentThread, approvals: z.array(Approval) }),
+  ),
+  /** Every pending approval, including any past the end of `items`. */
+  total: z.number().int(),
+});
+export type ApprovalInbox = z.infer<typeof ApprovalInbox>;
+
+/** MESSAGE: a sent message. RESUME: approval decisions. DOCUMENT: a read document. RETRY: the last step again. */
+export const AgentRunKind = z.enum(['MESSAGE', 'RESUME', 'DOCUMENT', 'RETRY']);
+export type AgentRunKind = z.infer<typeof AgentRunKind>;
+
+/** COMPLETED leaves the thread idle; WAITING leaves it paused on an approval or a document. */
+export const AgentRunStatus = z.enum([
+  'QUEUED',
+  'RUNNING',
+  'COMPLETED',
+  'WAITING',
+  'FAILED',
+  'CANCELLED',
+]);
+export type AgentRunStatus = z.infer<typeof AgentRunStatus>;
+
+/** One turn of a thread, run by a worker; it goes on when the tab closes. */
+export const AgentRun = z.object({
+  id: Id,
+  threadId: Id,
+  kind: AgentRunKind,
+  status: AgentRunStatus,
+  createdAt: z.string(),
+  startedAt: z.string().nullable(),
+  finishedAt: z.string().nullable(),
+});
+export type AgentRun = z.infer<typeof AgentRun>;
+
+/** A position in a thread's event log: the id of the last event seen. */
+export const EventCursor = z
+  .string()
+  .regex(/^\d{1,18}$/, 'after: Not an event id');
+export type EventCursor = z.infer<typeof EventCursor>;
+
+/** What starting a run answers (202): follow it on the thread's events. */
+export const RunAccepted = z.object({
+  run: AgentRun,
+  /** The thread's last event before this run: its events come after. */
+  after: EventCursor,
+});
+export type RunAccepted = z.infer<typeof RunAccepted>;
+
+/**
+ * GET /api/agent/threads/:id/events. The Last-Event-ID header wins over
+ * `after`. With `run`, the stream ends after that run's last event.
+ */
+export const EventsQuery = z.object({
+  after: EventCursor.optional(),
+  run: Id.optional(),
+});
+export type EventsQuery = z.infer<typeof EventsQuery>;
+
 /** Review threads are opened by submitting a document, not here. */
 export const CreateThreadInput = z.object({
   graph: z.literal('finance_assistant').default('finance_assistant'),
@@ -278,6 +339,8 @@ export const RunInput = z.object({
     .min(1, 'Type a message')
     .max(4000, 'Keep messages under 4,000 characters'),
   pageContext: PageContext.optional(),
+  /** The id the sender shows the message under; the run's user.message echoes it. */
+  clientId: Id.optional(),
 });
 export type RunInput = z.infer<typeof RunInput>;
 
@@ -326,6 +389,15 @@ export const AgentThreadDetail = z.object({
   approvals: z.array(Approval),
   /** The document an ingestion_review thread is about. */
   document: IngestionJob.nullable(),
+  /**
+   * The run in progress, if any. Then `items` are the transcript before it,
+   * and replaying its events from `cursor` rebuilds the rest.
+   */
+  run: AgentRun.nullable(),
+  /** Subscribe to the thread's events after this one. */
+  cursor: EventCursor,
+  /** The newest event when this was read: events up to it already happened. */
+  latest: EventCursor,
 });
 export type AgentThreadDetail = z.infer<typeof AgentThreadDetail>;
 
@@ -333,7 +405,15 @@ export type AgentThreadDetail = z.infer<typeof AgentThreadDetail>;
 
 /** Every server-sent event of a run or resume. Validated on both ends. */
 export const SpendifyEvent = z.discriminatedUnion('type', [
-  z.object({ type: z.literal('run.started'), threadId: Id }),
+  z.object({ type: z.literal('run.started'), threadId: Id, runId: Id }),
+  /** The message that started the run, for every tab on the thread. */
+  z.object({
+    type: z.literal('user.message'),
+    id: z.string(),
+    /** The RunInput.clientId it was sent with, for the tab that sent it. */
+    clientId: z.string().optional(),
+    text: z.string(),
+  }),
   z.object({
     type: z.literal('message.delta'),
     messageId: z.string(),
