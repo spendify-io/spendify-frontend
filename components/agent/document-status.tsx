@@ -14,7 +14,9 @@ import { canUndo, importLabel, KIND_LABELS, readingLabel } from "@/lib/documents
 export function DocumentStatus({ chat }: { chat: AgentChat }) {
   const doc = chat.state.document;
   if (!doc) return null;
-  const streaming = chat.state.phase === "streaming";
+  // Read, and the review is queued or running: the import isn't ready yet.
+  const preparing =
+    chat.state.phase === "streaming" || chat.state.thread?.status === "WAITING_INGESTION";
   const kind = doc.documentKind ?? doc.kindHint;
 
   return (
@@ -47,8 +49,8 @@ export function DocumentStatus({ chat }: { chat: AgentChat }) {
       )}
       {doc.status === "NEEDS_REVIEW" && (
         <p className="flex items-center gap-2 text-muted-foreground" aria-live="polite">
-          {streaming ? <Spinner className="size-3.5" /> : <CircleCheck className="size-4 text-primary" />}
-          {streaming ? "Read. Preparing the import" : "Read. Review the import below."}
+          {preparing ? <Spinner className="size-3.5" /> : <CircleCheck className="size-4 text-primary" />}
+          {preparing ? "Read. Preparing the import" : "Read. Review the import below."}
         </p>
       )}
       {doc.status === "COMPLETED" && (

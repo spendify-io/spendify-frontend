@@ -116,7 +116,6 @@ export function CommandMenu({ className }: { className?: string }) {
       label: "New assistant chat",
       keywords: "conversation",
       icon: <SquarePen />,
-      disabled: chat.state.phase === "streaming",
       perform: () => {
         chat.newChat();
         panel.setOpen(true);

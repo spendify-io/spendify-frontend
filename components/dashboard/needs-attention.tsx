@@ -7,7 +7,7 @@ import { PresenceItem, PresenceList } from "@/components/motion/presence-list";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useAgentThreads } from "@/hooks/use-agent-chat";
+import { useApprovalInbox } from "@/hooks/use-agent-chat";
 import { useBudgets } from "@/hooks/use-ledger";
 import type { BudgetStatus } from "@/lib/contracts/budgets";
 import { formatDay, formatMagnitude, formatMoney } from "@/lib/format";
@@ -76,19 +76,20 @@ function daysText(days: number): string {
  */
 export function NeedsAttention() {
   const budgets = useBudgets();
-  const threads = useAgentThreads(true);
+  const inbox = useApprovalInbox();
   const chat = useAgentChatContext();
   const panel = useAgentPanel();
 
-  const waiting = (threads.data?.items ?? []).filter((thread) => thread.status === "WAITING_APPROVAL");
   const notices: Notice[] = [
-    ...waiting.map(
-      (thread): Notice => ({
+    ...(inbox.data?.items ?? []).map(
+      ({ thread, approvals }): Notice => ({
         id: thread.id,
         icon: Hand,
         tone: "info",
         title: "The assistant is waiting for your go-ahead",
-        description: thread.title ? `In "${thread.title}".` : "A change it proposed needs your approval.",
+        description: `${approvals.length === 1 ? "A change" : `${approvals.length} changes`} it proposed${
+          thread.title ? ` in "${thread.title}"` : ""
+        } ${approvals.length === 1 ? "needs" : "need"} your approval.`,
         action: {
           label: "Review",
           onClick: () => {

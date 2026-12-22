@@ -141,7 +141,7 @@ export function AgentComposer({ chat, selectedCount, onSend }: ComposerProps) {
             size="icon-sm"
             aria-label="Upload a statement, receipt or invoice"
             title="Upload a statement, receipt or invoice"
-            disabled={streaming || loading || (current !== undefined && current.phase !== "failed")}
+            disabled={loading || (current !== undefined && current.phase !== "failed")}
             onClick={() => picker.current?.click()}
           >
             <Paperclip />

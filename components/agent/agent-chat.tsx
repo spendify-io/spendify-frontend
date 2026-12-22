@@ -15,21 +15,13 @@ import {
 import { Spinner } from "@/components/ui/spinner";
 import { useAgentThreads } from "@/hooks/use-agent-chat";
 import { pageContext } from "@/lib/agent/page-context";
+import { formatAgo } from "@/lib/format";
 import { AgentComposer } from "./agent-composer";
 import { useAgentChatContext, useAgentPanel, useAgentSelectionValue } from "./agent-provider";
 import { AgentTranscript } from "./agent-transcript";
 
-const relativeTime = new Intl.RelativeTimeFormat(undefined, { numeric: "auto" });
-
-function ago(iso: string): string {
-  const minutes = Math.round((Date.parse(iso) - Date.now()) / 60_000);
-  if (minutes > -60) return relativeTime.format(minutes, "minute");
-  const hours = Math.round(minutes / 60);
-  if (hours > -24) return relativeTime.format(hours, "hour");
-  return relativeTime.format(Math.round(hours / 24), "day");
-}
-
-function HistoryMenu({ disabled }: { disabled: boolean }) {
+/** Earlier chats. Switching away from a running chat leaves it running. */
+function HistoryMenu() {
   const chat = useAgentChatContext();
   const [open, setOpen] = useState(false);
   const threads = useAgentThreads(open);
@@ -38,7 +30,7 @@ function HistoryMenu({ disabled }: { disabled: boolean }) {
   return (
     <DropdownMenu open={open} onOpenChange={setOpen}>
       <DropdownMenuTrigger
-        render={<Button variant="ghost" size="icon-sm" aria-label="Earlier chats" disabled={disabled} />}
+        render={<Button variant="ghost" size="icon-sm" aria-label="Earlier chats" />}
       >
         <History />
       </DropdownMenuTrigger>
@@ -70,7 +62,7 @@ function HistoryMenu({ disabled }: { disabled: boolean }) {
                 <span className="truncate">{thread.title ?? "Untitled chat"}</span>
               </span>
               {/* Rendered only after the menu opens, so the clock is read on the client. */}
-              <span className="shrink-0 text-xs text-muted-foreground">{ago(thread.lastActivityAt)}</span>
+              <span className="shrink-0 text-xs text-muted-foreground">{formatAgo(thread.lastActivityAt)}</span>
             </DropdownMenuItem>
           ))}
         </DropdownMenuGroup>
@@ -85,7 +77,6 @@ export function AgentChat() {
   const { setOpen } = useAgentPanel();
   const selection = useAgentSelectionValue();
   const pathname = usePathname();
-  const streaming = chat.state.phase === "streaming";
 
   const send = useCallback(
     (text: string) => chat.send(text, pageContext(pathname, selection)),
@@ -98,13 +89,13 @@ export function AgentChat() {
         <h2 className="min-w-0 flex-1 truncate text-sm font-medium">
           {chat.state.thread?.title ?? "Assistant"}
         </h2>
-        <HistoryMenu disabled={streaming} />
+        <HistoryMenu />
         <Button
           variant="ghost"
           size="icon-sm"
           aria-label="New chat"
           onClick={chat.newChat}
-          disabled={streaming || (!chat.state.thread && !chat.state.items.length)}
+          disabled={!chat.state.thread && !chat.state.items.length}
         >
           <SquarePen />
         </Button>

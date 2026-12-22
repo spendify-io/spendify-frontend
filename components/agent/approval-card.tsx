@@ -27,7 +27,7 @@ import { formatDay, formatMoney } from "@/lib/format";
 import { ApprovalEdit, canEdit } from "./approval-edit";
 import { DocumentImportCard } from "./document-import-card";
 
-const RISK_LABELS: Record<RiskTier, string> = {
+export const RISK_LABELS: Record<RiskTier, string> = {
   READ: "Read only",
   WRITE: "Change",
   BULK: "Bulk change",
