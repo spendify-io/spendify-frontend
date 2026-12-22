@@ -1,0 +1,169 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+  --font-heading: var(--font-sans);
+  /* Money and counts. One token, so mono figures are a one-line switch. */
+  --font-figures: var(--font-sans);
+  --color-money-in: var(--money-in);
+  --color-attention: var(--attention);
+  --color-over: var(--over);
+  --color-brand: var(--brand);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/*
+ * Spendify palette: ledger ink on clean paper. Colour carries meaning or is
+ * left out. Brand blue #3182CE marks the logo and focus rings; filled
+ * buttons use the deeper #2B6CB0 so white text clears WCAG AA. Money in is
+ * green; money out stays in ink (spending isn't an error). Amber means
+ * "needs you" (approvals, spending ahead of pace); red means over budget or
+ * destructive. Every text pairing here was checked for AA contrast.
+ */
+:root {
+  --brand: oklch(0.595 0.14 250.3); /* #3182CE */
+  --background: oklch(0.979 0.003 264.5); /* paper #F7F8FA */
+  --foreground: oklch(0.216 0.038 257.2); /* ink #0E1A2B */
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.216 0.038 257.2);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.216 0.038 257.2);
+  --primary: oklch(0.524 0.126 252.3); /* #2B6CB0 */
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.957 0.006 255.5); /* #EEF1F5 */
+  --secondary-foreground: oklch(0.216 0.038 257.2);
+  --muted: oklch(0.957 0.006 255.5);
+  --muted-foreground: oklch(0.51 0.032 258.4); /* #5B6779 */
+  --accent: oklch(0.952 0.016 253.9); /* #E8F0FA */
+  --accent-foreground: oklch(0.426 0.115 256.3); /* #1E4E8C */
+  --destructive: oklch(0.54 0.176 28.6); /* #C0362C */
+  --border: oklch(0.927 0.009 258.3); /* line #E3E7ED */
+  --input: oklch(0.889 0.013 255.5); /* #D5DBE3 */
+  --ring: oklch(0.595 0.14 250.3);
+  --money-in: oklch(0.514 0.108 163.1); /* #0A7A55 */
+  --attention: oklch(0.555 0.146 49); /* #B45309 */
+  --over: oklch(0.54 0.176 28.6); /* #C0362C */
+  --chart-1: oklch(0.524 0.126 252.3); /* money out */
+  --chart-2: oklch(0.514 0.108 163.1); /* money in */
+  --chart-3: oklch(0.555 0.146 49);
+  --chart-4: oklch(0.617 0.032 259.6); /* #7A8699 */
+  --chart-5: oklch(0.8 0.07 252.7); /* #9EC1EA */
+  --radius: 0.5rem;
+  --sidebar: oklch(0.979 0.003 264.5);
+  --sidebar-foreground: oklch(0.216 0.038 257.2);
+  --sidebar-primary: oklch(0.524 0.126 252.3);
+  --sidebar-primary-foreground: oklch(1 0 0);
+  --sidebar-accent: oklch(0.944 0.008 253.9); /* #E9EDF2 */
+  --sidebar-accent-foreground: oklch(0.216 0.038 257.2);
+  --sidebar-border: oklch(0.927 0.009 258.3);
+  --sidebar-ring: oklch(0.595 0.14 250.3);
+}
+
+.dark {
+  --brand: oklch(0.821 0.083 237.2); /* #90CDF4 */
+  --background: oklch(0.186 0.029 259.8); /* #0B1320 */
+  --foreground: oklch(0.941 0.011 256.7); /* #E7ECF3 */
+  --card: oklch(0.221 0.035 259.5); /* #111B2B */
+  --card-foreground: oklch(0.941 0.011 256.7);
+  --popover: oklch(0.221 0.035 259.5);
+  --popover-foreground: oklch(0.941 0.011 256.7);
+  --primary: oklch(0.749 0.098 251.5); /* #7FB2EA */
+  --primary-foreground: oklch(0.186 0.029 259.8);
+  --secondary: oklch(0.267 0.038 258.3); /* #1A2638 */
+  --secondary-foreground: oklch(0.941 0.011 256.7);
+  --muted: oklch(0.267 0.038 258.3);
+  --muted-foreground: oklch(0.705 0.033 257.3); /* #93A1B5 */
+  --accent: oklch(0.271 0.05 257.1); /* #16273F */
+  --accent-foreground: oklch(0.831 0.066 252.1); /* #A9CBF2 */
+  --destructive: oklch(0.697 0.159 26.5); /* #F07167 */
+  --border: oklch(0.287 0.037 258.3); /* #1F2B3D */
+  --input: oklch(0.34 0.046 260.9); /* #2A3850 */
+  --ring: oklch(0.749 0.098 251.5);
+  --money-in: oklch(0.749 0.128 165.5); /* #4CC79A */
+  --attention: oklch(0.772 0.138 65.6); /* #F0A14A */
+  --over: oklch(0.697 0.159 26.5); /* #F07167 */
+  --chart-1: oklch(0.69 0.12 252); /* #619FE3 money out, validated on #111B2B */
+  --chart-2: oklch(0.69 0.125 163); /* #40B385 money in */
+  --chart-3: oklch(0.772 0.138 65.6);
+  --chart-4: oklch(0.656 0.037 257.9); /* #8392A8 */
+  --chart-5: oklch(0.47 0.103 254.7); /* #2F5C93 */
+  --sidebar: oklch(0.172 0.026 259.1); /* #09101B */
+  --sidebar-foreground: oklch(0.941 0.011 256.7);
+  --sidebar-primary: oklch(0.749 0.098 251.5);
+  --sidebar-primary-foreground: oklch(0.186 0.029 259.8);
+  --sidebar-accent: oklch(0.271 0.05 257.1);
+  --sidebar-accent-foreground: oklch(0.941 0.011 256.7);
+  --sidebar-border: oklch(0.287 0.037 258.3);
+  --sidebar-ring: oklch(0.749 0.098 251.5);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  button:not(:disabled), [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  html {
+    @apply font-sans;
+  }
+}
+
+/* Money and counts line up in columns. */
+@utility tabular {
+  font-family: var(--font-figures);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Toasts move left of the assistant panel while it is open on wide screens.
+   The panel sets --agent-panel-width on <html>. */
+@media (width >= 48rem) {
+  [data-slot="toast-viewport"] {
+    right: calc(var(--agent-panel-width, 0px) + 1rem);
+  }
+}
